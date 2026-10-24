@@ -1,0 +1,15 @@
+{
+  "archive_filename": "EHRFM_v1.0.0_mimic336_supplement_20261023.zip",
+  "archive_bytes": 305819,
+  "sha256": "97a8b9d7906f000cc7f31a048ef88239b4ed23f8794ea7bdc539005ba9ce566c",
+  "md5": "fb61c1728f765aed3fa9660e62a0f7c6",
+  "archive_members": 121,
+  "checksum_members": 120,
+  "base_version": "1.0.0",
+  "local_revision": "mimic336-supplement-20261023",
+  "crc": "PASS",
+  "source_member_hashes": "PASS",
+  "clinical_or_patient_level_assets_included": false,
+  "release_status": "private_preparation_mirror_not_public_release",
+  "license_status": "author_confirmation_required_for_both_source_lineages"
+}
