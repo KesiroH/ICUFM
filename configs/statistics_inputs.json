@@ -1,0 +1,25 @@
+{
+  "statistics_inputs": {
+    "mimiciii": {
+      "database": "mimiciii",
+      "data": "pretrain_data/mimic3_336h_dedup2594_no_untimed_icd.pkl",
+      "partitions": "export/v3.0_public_split67736/patient_splits_no_untimed_icd/mimiciii_patient_partitions_seed67736.pkl",
+      "cache": "runtime/review/cache/pretraining/mimiciii_w336.pth",
+      "window_hours": 336
+    },
+    "mimiciv": {
+      "database": "mimiciv",
+      "data": "pretrain_data/mimic4_336h_no_untimed_icd.pkl",
+      "partitions": "export/v3.0_public_split67736/patient_splits_no_untimed_icd/mimiciv_patient_partitions_seed67736.pkl",
+      "cache": "runtime/review/cache/pretraining/mimiciv_w336.pth",
+      "window_hours": 336
+    },
+    "eicu": {
+      "database": "eicu",
+      "data": "pretrain_data/eicu_48h.pkl",
+      "partitions": "export/v3.0_public_split67736/patient_splits_no_untimed_icd/eicu_patient_partitions_seed67736.pkl",
+      "cache": "runtime/review/cache/pretraining/eicu_w48.pth",
+      "window_hours": 48
+    }
+  }
+}
