@@ -1,0 +1,40 @@
+# Local environments and credentials
+.env
+.env.*
+.venv/
+venv/
+.cache/
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+
+# Clinical inputs and generated artifacts
+pretrain_data/
+reusable_exclusion_list/
+runtime/
+export/
+Qwen3-Embedding-0.6B/
+**/raw/
+*.pkl
+*.pickle
+*.pth
+*.pt
+*.ckpt
+*.npz
+*.npy
+*.bin
+*.safetensors
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.log
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# Platform-generated files
+.DS_Store
+Thumbs.db

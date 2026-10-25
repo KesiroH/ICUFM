@@ -1,0 +1,15 @@
+# Direct runtime requirements. Install CUDA torch as in README; python-calamine is intentionally unpinned.
+torch==2.5.1
+numpy==2.4.6
+pandas==3.0.3
+scipy==1.17.1
+scikit-learn==1.8.0
+scikit-multilearn==0.2.0
+transformers==4.55.2
+huggingface-hub==0.36.2
+tokenizers==0.21.4
+safetensors==0.7.0
+pyarrow==24.0.0
+openpyxl==3.1.5
+python-calamine
+tqdm==4.67.3
