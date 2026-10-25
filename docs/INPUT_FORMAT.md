@@ -1,0 +1,39 @@
+# Input formats
+
+Events have the form `(time_hours, feature_name, value, unit)`. Numerical values use training-fitted decile bins. Categorical events have `unit=None` and a concept-string value. Clinical inputs and patient-level derived files are not distributed.
+
+## Public canonical files
+
+Top-level `x / y / name / offsets` are patient-aligned. `x[patient][stay]` is an event sequence; `y[patient][stay]` includes duration and in-hospital mortality at positions 0/1. `name` stores patient identifiers and `offsets` the relative admission times among a patient's stays. Preserve source metadata and time origins.
+
+Default inputs are `pretrain_data/mimic3_336h.pkl`, `pretrain_data/mimic4_336h.pkl`, and `pretrain_data/eicu_48h.pkl`. MIMIC uses hospital-admission reference times; eICU uses ICU-admission offsets. The full official-MIMIC-table-to-336-hour producer is not included.
+
+Preparation requires `reusable_exclusion_list/mimiciii_excluded_2594_subject_ids.txt` and `mimiciii_excluded_2594_pairs.csv`. Generate reviewed matching outputs with `source_components/mimic336/ehrfm_pretrain/match_mimic_patients.py`, then export them with `scripts/review/export_mimic_exclusions.py`. The exporter checks one-to-one high-confidence matches, the study count, and the four source hashes; it previews by default and refuses existing output directories. See [matching instructions](MIMIC336_INTEGRATION.md).
+
+Apply global exclusion only once to the original canonical MIMIC-III input. Main-workflow schema-1 partitions bind source hashes, patient order, and seed 67736; its compact caches reuse those members. Do not substitute the standalone component's array-sliced caches.
+
+The eICU builder reads `data/eICU/eICU/raw/` and writes `data/eICU/eICU/quads_data_v3.pkl`. Its conversion to the required canonical `pretrain_data/eicu_48h.pkl` interface must be supplied separately.
+
+## Hospital canonical file
+
+Top-level `x / y / names / icu_intime / icu_outtime / death_time_steps / crrt_events` are stay-aligned. Compatibility labels are `[die, plasma, crrt, delayed]`, but current stratification/folds use only columns 0/2/3. A patient's stays always share one partition and training fold.
+
+The canonical path is `data/renmin/renmin_v2.4.pkl`; the ventilation sidecar is `vent_intervals_renmin_v2.4.pkl` beside it. Hospital Excel files belong in `data/renmin/raw/`. Preserve their original Chinese filename prefixes, column names, keywords, and category keys; see [CHINESE_SCHEMA.md](CHINESE_SCHEMA.md).
+
+Set `EHRFM_INTIME_REPAIRS_PATH` to the authorized correction JSON. It must contain exactly the top-level fields `schema_version=1` and `repairs`; `repairs` must contain exactly one correction with `stay_id / old_intime / new_intime`. Times must be parseable timezone-naive strings. Actual correction values must come from the authorized source records; an empty repair list is rejected.
+
+```bash
+export EHRFM_INTIME_REPAIRS_PATH=/path/to/renmin_intime_repairs.json
+python -B data/renmin/process_data.py --window full
+python -B data/renmin/process_label.py
+python -B data/renmin/align.py --x_path data/renmin/x_data_full.pkl --out data/renmin/renmin_v2.4.pkl --impute_out_last_event
+python -B data/renmin/build_vent_intervals.py
+```
+
+## Predictions and statistical manifests
+
+Each prediction NPZ must contain exactly the equal-length one-dimensional numerical arrays `labels / scores / sample_ids / cluster_ids`. Labels are binary, scores are positive-class probabilities, sample IDs identify stays, and cluster IDs identify patients. Compared models must use identical sample/label ordering. These remain patient-level derived files even when the identifiers are integer aliases.
+
+The bootstrap JSON contains a `cohorts` array. Each entry has a unique `cohort_id`, a `tables` mapping from model name to NPZ path, and `pairs` of `[pair_id, target_model, comparator_model]`. Paths are relative to the manifest. Shared seeds and sample counts alone do not establish identity alignment.
+
+`configs/statistics_inputs.json` provides relative-path defaults without patient data. Adjust them to the authorized analysis environment. Cache sidecars bind data, partitions, and cache hashes; do not substitute manuscript summary values for model predictions.
