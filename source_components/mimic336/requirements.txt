@@ -1,0 +1,6 @@
+# Import-derived direct dependencies for this source extraction.
+# Not an original experiment lock file; see README for the verified environment.
+# Install a PyTorch build appropriate for the intended CUDA environment.
+numpy
+torch
+transformers
