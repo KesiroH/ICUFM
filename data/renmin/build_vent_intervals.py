@@ -36,7 +36,7 @@ def build_vent_intervals(data_path):
         usecols=["患者编号", "当前命中就诊次数/命中就诊总次数",
                  "医嘱名称", "医嘱开始时间", "医嘱停止时间"],
         conditions=[("医嘱名称", "contains_any",
-                     common.LABEL_KEYWORDS["plasma"] + common.LABEL_KEYWORDS["crrt"]
+                     common.LABEL_KEYWORDS["crrt"]
                      + common.LABEL_KEYWORDS["invasive"])])
     nursing = common.read_prefixed_tables(
         common.NURSING_PREFIX,

@@ -1,10 +1,11 @@
 """Read hospital label-source Excel files and write y_data.pkl.
 
-The compatibility labels are die, plasma, crrt, and delayed. Use the full ICU
-window and original clinical matching rules from common.py. Missing discharge
-can make the mortality label None, to be handled by alignment. The original
-delayed label uses ventilation span >7 days; downstream onvent labeling is
-separately defined. Only labels 0/2/3 enter the current stratification.
+The labels are in-hospital mortality (die), CRRT (crrt), and delayed
+liberation (delayed). Death records are matched to the same hospital visit.
+Unparseable death times make the mortality label None for alignment to exclude.
+CRRT and ventilation use the full ICU window and clinical matching rules from
+common.py. The delayed label uses ventilation span >7 days; downstream onvent
+labeling is separately defined. Labels 0/1/2 enter the patient stratification.
 See docs/CHINESE_SCHEMA.md for preserved Chinese fields and matching terms.
 
 Run from the package root:
@@ -57,12 +58,12 @@ def main():
     print("Reading death information ...")
     death = common.read_single_table(common.DEATH_FILE)
     schema.add(SECTION, common.DEATH_FILE,
-               ["患者编号", "当前命中就诊次数/命中就诊总次数", "死亡时间"], "die")
+               ["患者编号", "当前命中就诊次数/命中就诊总次数", "死亡时间"],
+               "die (in-hospital mortality, matched hospital visit)")
 
     print("Reading non-drug orders, prefiltered by original label keywords ...", flush=True)
     
-    non_drug_keywords = (common.LABEL_KEYWORDS["plasma"]
-                         + common.LABEL_KEYWORDS["crrt"]
+    non_drug_keywords = (common.LABEL_KEYWORDS["crrt"]
                          + common.LABEL_KEYWORDS["invasive"])
     non_drug = common.read_prefixed_tables(
         common.NON_DRUG_PREFIX,
@@ -72,7 +73,7 @@ def main():
     schema.add(SECTION, common.NON_DRUG_PREFIX + " (*).xlsx",
                ["患者编号", "当前命中就诊次数/命中就诊总次数",
                 "医嘱名称", "医嘱开始时间", "医嘱停止时间"],
-               "plasma / crrt / delayed (order source)")
+               "crrt / delayed (order source)")
 
     print("Reading nursing events, filtered for invasive ventilation ...", flush=True)
     nursing = common.read_prefixed_tables(
@@ -86,9 +87,8 @@ def main():
                 "护理事件", "结果", "重症护理事件记录.时间"],
                "delayed (nursing source)")
 
-    print("Computing die / plasma / crrt / delayed labels ...")
+    print("Computing in-hospital mortality / CRRT / delayed-liberation labels ...")
     die = common.compute_die_labels(cohort, death)
-    plasma = common.compute_treatment_label(non_drug, cohort, common.LABEL_KEYWORDS["plasma"])
     crrt = common.compute_treatment_label(non_drug, cohort, common.LABEL_KEYWORDS["crrt"])
     delayed = common.compute_delayed_label(non_drug, nursing, cohort)
 
@@ -101,7 +101,6 @@ def main():
     y_dict = {
         sid: {
             "die": die.get(sid),
-            "plasma": plasma.get(sid, 0),
             "crrt": crrt.get(sid, 0),
             "delayed": delayed.get(sid, 0),
         }

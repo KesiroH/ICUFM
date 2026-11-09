@@ -5,9 +5,10 @@ Dynamic events beyond --max_event_hours (default 8760 hours) are removed;
 stays left without dynamic input are rejected. Controlled ICU-admission-time
 repairs reanchor dynamic events before filtering; static t=0 events are unchanged.
 With --impute_out_last_event, missing ICU discharge times are inferred from the
-last dynamic event and mortality labels/time steps are recomputed.
+last dynamic event. In-hospital mortality labels and death-time offsets are
+independent of ICU discharge-time imputation.
 
-Output keys: x, y=[die,plasma,crrt,delayed], names, icu_intime, icu_outtime,
+Output keys: x, y=[die,crrt,delayed], names, icu_intime, icu_outtime,
 death_time_steps, crrt_events, crrt_time_steps, and unset train/val/test indices.
 Run process_data.py and process_label.py first. From the package root:
   python -B data/renmin/align.py --x_path data/renmin/x_data_full.pkl \
@@ -142,9 +143,8 @@ def main():
     parser.add_argument("--out", default=OUT_PATH, help="Output canonical PKL path")
     parser.add_argument("--schema_out", default=SCHEMA_PATH, help="Output source-schema report path")
     parser.add_argument("--impute_out_last_event", action="store_true",
-                        help="Infer missing ICU discharge from the last dynamic event and recompute "
-                             "die/death_time_steps; previously undefined mortality becomes "
-                             "0/1. Stays with known discharge are unchanged.")
+                        help="Infer missing ICU discharge from the last dynamic event. "
+                             "In-hospital mortality labels and death times are unchanged.")
     parser.add_argument("--max_event_hours", type=float, default=8760.0,
                         help="Maximum dynamic-event time in hours (default 8760); remove later events "
                              "caused by source timestamp errors. No effect on valid 48h artifacts; 0 disables.")
@@ -192,19 +192,6 @@ def main():
         for sid, out_t in imputed.items():
             out_idx.loc[sid, common.ICU_OUT_COL] = out_t
         cohort = out_idx.reset_index()
-        
-        
-        death = common.read_single_table(common.DEATH_FILE)
-        die_new = common.compute_die_labels(cohort, death)
-        death_time_steps_src = common.compute_death_time_steps(cohort, death)
-        changed = 0
-        for sid, v in y_data.items():
-            new_die = die_new.get(sid)
-            if new_die is not None and v.get("die") != new_die:
-                changed += 1
-            if new_die is not None:
-                v["die"] = new_die
-        print(f"Recomputed die: {changed:,} changed stay labels (None->0/1)")
 
     aligned = common.align_samples(x_data, y_data, cohort)
 

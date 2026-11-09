@@ -346,7 +346,6 @@ DEATH_TIME_COL = "死亡时间"  # Death time; preserve the original input key.
 
 # Original order/nursing matching terms; translating them changes labels.
 LABEL_KEYWORDS = {
-    "plasma": ["血浆置换"],
     "crrt": ["滤过", "连续性肾脏替代治疗"],
     "invasive": ["有创呼吸机辅助通气", "呼吸机(小时(含氧气))"],
 }
@@ -372,7 +371,7 @@ def filter_by_keywords(df, col, keywords):
 
 
 def compute_treatment_label(non_drug_orders, cohort, keywords, time_col=ORDER_START_COL):
-    """Return stay-level plasma/CRRT labels using original order keywords and the full ICU window."""
+    """Return stay-level CRRT labels using order keywords and the full ICU window."""
     labels = {sid: 0 for sid in cohort["stay_id"]}
     if non_drug_orders is None or len(non_drug_orders) == 0:
         return labels
@@ -387,47 +386,45 @@ def compute_treatment_label(non_drug_orders, cohort, keywords, time_col=ORDER_ST
     return labels
 
 
-def compute_die_labels(cohort, death_df):
-    """Return ICU mortality labels as 0, 1, or None.
+def _earliest_deaths_by_stay(death_df):
+    """Return the earliest valid death time matched by patient and hospital visit.
 
-No death-table record gives 0. Otherwise use the earliest death: missing ICU
-discharge gives None; admission <= death <= discharge gives 1; otherwise 0."""
+Retain a NaT entry when a visit has death records but no parseable death time."""
+    if death_df is None or len(death_df) == 0:
+        return {}
     death = death_df.copy()
-    if len(death) > 0:
-        death[DEATH_TIME_COL] = pd.to_datetime(death[DEATH_TIME_COL], errors="coerce")
-        earliest = death.groupby("stay_id")[DEATH_TIME_COL].min().to_dict()
-    else:
-        earliest = {}
+    death[DEATH_TIME_COL] = pd.to_datetime(
+        death[DEATH_TIME_COL], errors="coerce", format="mixed")
+    return death.groupby("stay_id")[DEATH_TIME_COL].min().to_dict()
+
+
+def compute_die_labels(cohort, death_df):
+    """Return in-hospital mortality labels as 0, 1, or None.
+
+No death record for the same hospital visit gives 0. A valid death time for
+that visit gives 1; death records with no parseable time give None."""
+    earliest = _earliest_deaths_by_stay(death_df)
 
     labels = {}
-    for _, row in cohort.iterrows():
-        sid = row["stay_id"]
+    for sid in cohort["stay_id"]:
         if sid not in earliest:
             labels[sid] = 0
-            continue
-        dt = earliest[sid]
-        icu_in = row[ICU_IN_COL]
-        icu_out = row[ICU_OUT_COL]
-        if pd.isna(icu_out):
-            labels[sid] = None
-        elif pd.notna(dt) and icu_in <= dt <= icu_out:
+        elif pd.notna(earliest[sid]):
             labels[sid] = 1
         else:
-            labels[sid] = 0
+            labels[sid] = None
     return labels
 
 
 def compute_death_time_steps(cohort, death_df):
-    """Return (earliest death datetime, 0.1-hour bucket start) for ICU-death stays; otherwise None."""
-    death = death_df.copy()
-    if len(death) > 0:
-        death[DEATH_TIME_COL] = pd.to_datetime(death[DEATH_TIME_COL], errors="coerce")
-        earliest = death.groupby("stay_id")[DEATH_TIME_COL].min().to_dict()
-    else:
-        earliest = {}
+    """Return in-hospital death times and 0.1-hour offsets from ICU admission.
+
+Use the earliest valid death time for the same hospital visit, including
+death after ICU discharge. Offsets may be negative. Without a valid death
+or ICU-admission time, return None."""
+    earliest = _earliest_deaths_by_stay(death_df)
 
     icu_in_map = dict(zip(cohort["stay_id"], cohort[ICU_IN_COL]))
-    icu_out_map = dict(zip(cohort["stay_id"], cohort[ICU_OUT_COL]))
 
     result = {}
     for sid in cohort["stay_id"]:
@@ -436,10 +433,7 @@ def compute_death_time_steps(cohort, death_df):
             continue
         dt = earliest[sid]
         icu_in = icu_in_map.get(sid)
-        icu_out = icu_out_map.get(sid)
-        if pd.isna(icu_out):
-            result[sid] = None
-        elif pd.notna(dt) and icu_in <= dt <= icu_out:
+        if pd.notna(dt) and pd.notna(icu_in):
             delta_hours = (dt - icu_in) / pd.Timedelta(hours=1)
             step = to_bucket(delta_hours, 0.1)
             result[sid] = (dt, step)
@@ -527,8 +521,6 @@ label definition. This differs from the duration-oriented CRRT interval helper."
 # Preserve the original clinical leakage vocabulary and duplicate entries.
 # English meanings and matching-role explanations are in docs/CHINESE_SCHEMA.md.
 LEAKAGE_KEYWORDS = [
-    
-    "血浆置换",
     
     "连续性肾脏替代", "CRRT", "血液滤过", "血液透析", "血液净化", "血滤",
     "透析滤过", "血液灌流", "人工肝", "透析",
@@ -769,7 +761,7 @@ form one-hour intervals. Filter interval starts to the full ICU window."""
 
 
 STATIC_FEATURE_NAMES = {"年龄（岁）", "性别", "住院次数"}
-LABEL_ORDER = ("die", "plasma", "crrt", "delayed")
+LABEL_ORDER = ("die", "crrt", "delayed")
 AGE_COL = "年龄（岁）"
 GENDER_COL = "性别"
 STAY_COUNT_COL = "住院次数"
@@ -795,7 +787,22 @@ def _none_if_nat(v):
 def align_samples(x_dict, y_dict, cohort, label_order=LABEL_ORDER):
     """Align x/y and reject unmatched entries, stays without dynamic input, and missing labels.
 
-Return names, x, integer labels in label_order, ICU times, and drop counts."""
+Require exactly die, crrt, delayed for each hospital label dictionary. Values
+must be binary or missing. Return names, x, three integer labels in that
+order, ICU times, and drop counts."""
+    if tuple(label_order) != LABEL_ORDER:
+        raise ValueError("Hospital label order must be die, crrt, delayed.")
+    for labels in y_dict.values():
+        if not isinstance(labels, dict) or set(labels) != set(LABEL_ORDER):
+            raise ValueError("Hospital labels must contain exactly die, crrt, delayed.")
+        for value in labels.values():
+            if value is None or value is pd.NA or value is pd.NaT:
+                continue
+            if not isinstance(value, (int, float, np.integer, np.floating, np.bool_)):
+                raise ValueError("Hospital label values must be binary or missing.")
+            if not pd.isna(value) and value not in (0, 1):
+                raise ValueError("Hospital label values must be binary or missing.")
+
     icu_in = dict(zip(cohort["stay_id"], cohort[ICU_IN_COL]))
     icu_out = dict(zip(cohort["stay_id"], cohort[ICU_OUT_COL]))
 
@@ -817,8 +824,8 @@ Return names, x, integer labels in label_order, ICU times, and drop counts."""
             drops["empty_x"] += 1
             continue
 
-        vals = [y_dict[sid].get(k) for k in label_order]
-        if any(v is None or (isinstance(v, float) and pd.isna(v)) for v in vals):
+        vals = [y_dict[sid][k] for k in LABEL_ORDER]
+        if any(pd.isna(v) for v in vals):
             drops["label_missing"] += 1
             continue
 
