@@ -52,6 +52,7 @@ def _safe_load_vocab(path):
 class Tokenizer:
     def __init__(self, vocab=None, vocab_path=None, model_path="./Qwen3-Embedding-0.6B"):
         self.vocab_path = vocab_path
+        self.model_path = _resolve_embedding_model_path(model_path)
         self.vocab_dict = {}
         self._embed_dim = 1024
         self._model = None
@@ -62,7 +63,6 @@ class Tokenizer:
             self._embed_dim = self._infer_embed_dim(default=1024)
             print(f"[Tokenizer] Loaded vocab from {self.vocab_path}, size: {len(self.vocab_dict)}, embed_dim: {self._embed_dim}")
         elif vocab is not None:
-            self.model_path = _resolve_embedding_model_path(model_path)
             self._build_from_vocab(vocab)
 
         self.token_to_idx = {token: i for i, token in enumerate(self.vocab_dict.keys())}
