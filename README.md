@@ -21,6 +21,8 @@ The environment YAML installs Python and pip; run both pip commands to install t
 
 Clinical data, patient-level derived files, and trained EHRFM checkpoints are not included. Obtain access to [MIMIC-III 1.4](https://physionet.org/content/mimiciii/1.4/), [MIMIC-IV 3.1](https://physionet.org/content/mimiciv/3.1/), and [eICU 2.0](https://physionet.org/content/eicu-crd/2.0/) separately under their access requirements. Hospital inputs require the institution's authorization.
 
+Hospital outcomes are in-hospital mortality, CRRT initiation, and delayed liberation. Hospital inputs contain exactly three label columns `[die, crrt, delayed]`; mortality covers the same hospital admission, including deaths after ICU discharge. Input events and the 48-hour landmark remain anchored to ICU admission.
+
 The main workflow expects these canonical inputs:
 
 | Input | Default location |
@@ -70,6 +72,10 @@ python -B scripts/review/run_experiment.py --unit prepare/renmin --run
 ```
 
 The hospital preparation command additionally requires the hospital canonical file and the authorized time-correction configuration described in the input documentation.
+
+Hospital patient partitions use schema 3 and protocol `v3_patient3_hospital_mortality_v2`, with output under `runtime/review/renmin_patient3_v2/`. The input SHA-256 binds partitions, checkpoint contracts, and default semantic vocabulary cache names.
+
+Delayed-liberation checkpoint contracts also include the ventilation-interval sidecar SHA-256. Hospital classification checkpoints must match the selected inputs and partition/budget contract; pretraining backbones can initialize downstream training.
 
 ## 5. Pretrain and train downstream models
 

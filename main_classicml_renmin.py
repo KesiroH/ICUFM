@@ -38,6 +38,8 @@ from renmin_more_time import (
     _get_lab_bin_funcs_from_split,
     _truncate_quads,
     _delayed_onvent_cohort_and_labels,
+    _vent_intervals_sidecar_path,
+    _stratification_targets,
     materialize_atomic_quads,
 )
 from models.count_features import CountFeatureExtractor
@@ -55,8 +57,8 @@ MODEL_CLASSES = {
 
 DATASET_LABEL_INDEX = {
     "renmin_mortality_time": 0,
-    "renmin_crrt_time": 2,
-    "renmin_delayed_weaning_time": 3,
+    "renmin_crrt_time": 1,
+    "renmin_delayed_weaning_time": 2,
     
     "mimiciii_mortality": 0,
     "mimiciv_mortality": 0,
@@ -75,6 +77,15 @@ DATASET_LANDMARK_TASK = {
     "renmin_crrt_time": "crrt",
     "renmin_delayed_weaning_time": "delayed",
 }
+
+
+def _with_delayed_onvent_labels(y, onvent_labels):
+    """Retain mortality and CRRT while replacing delayed-liberation labels at the landmark."""
+    _stratification_targets(y)
+    current = [[yi[0], yi[1], onvent_labels.get(i, 0)]
+               for i, yi in enumerate(y)]
+    _stratification_targets(current)
+    return current
 
 
 def main():
@@ -191,7 +202,9 @@ def main():
             )
         args.renmin_split_contract = renmin_split_contract(
             y, names, train_indices, val_indices, test_indices, folds,
-            args.seed, args.few_shot_ratio)
+            args.seed, args.few_shot_ratio, data_path=args.data_path,
+            ventilation_path=(_vent_intervals_sidecar_path(args.data_path)
+                             if args.dataset == "renmin_delayed_weaning_time" else None))
         with open(os.path.join(args.save_dir, "renmin_split_contract.json"),
                   "w", encoding="utf-8") as handle:
             json.dump(args.renmin_split_contract, handle, ensure_ascii=False, indent=2)
@@ -208,8 +221,7 @@ def main():
             val_indices = [i for i in val_indices if keep_mask[i]]
             test_indices = [i for i in test_indices if keep_mask[i]]
             folds = [[i for i in f if keep_mask[i]] for f in folds]
-            y = [[yi[0], yi[1], yi[2], onvent_labels.get(i, 0)]
-                 for i, yi in enumerate(y)]
+            y = _with_delayed_onvent_labels(y, onvent_labels)
             logging.info(f"delayed_onvent landmark_{win:g}h: train {len(train_indices)} / "
                          f"val {len(val_indices)} / test {len(test_indices)}")
         else:

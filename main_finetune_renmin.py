@@ -1,4 +1,5 @@
 import argparse
+import hashlib
 import json
 import os
 import logging
@@ -76,9 +77,13 @@ def resolve_vocab_configuration(
     if "renmin" in dataset:
         local_vocab_dir = "./vocab"
         os.makedirs(local_vocab_dir, exist_ok=True)
+        digest = hashlib.sha256()
+        with open(data_path, "rb") as handle:
+            for block in iter(lambda: handle.read(8 * 1024 * 1024), b""):
+                digest.update(block)
         vocab_name = (
             os.path.splitext(os.path.basename(data_path))[0]
-            + "-atomic-vocab.bin"
+            + "-" + digest.hexdigest() + "-atomic-vocab.bin"
         )
         vocab_path = os.path.join(local_vocab_dir, vocab_name)
         source = ("pre-existing cached file" if os.path.exists(vocab_path)
@@ -88,6 +93,21 @@ def resolve_vocab_configuration(
     source = ("pre-existing cached file" if os.path.exists(vocab_path)
               else "none (will fail)")
     return vocab_path, source
+
+
+def validate_initial_checkpoint_contract(checkpoint, expected):
+    """Validate hospital classification inputs while allowing pretraining backbones."""
+    if expected is None:
+        return
+    saved_args = checkpoint.get("args") or {}
+    if not isinstance(saved_args, dict):
+        saved_args = vars(saved_args) if hasattr(saved_args, "__dict__") else {}
+    keys = (str(name).removeprefix("module.") for name in checkpoint.get("model", {}))
+    classification_source = any(
+        name.startswith(("classification_head.", "classifier.")) for name in keys)
+    if ("renmin_split_contract" in checkpoint or classification_source
+            or str(saved_args.get("dataset", "")).startswith("renmin")):
+        validate_renmin_checkpoint_contract(checkpoint, expected)
 
 
 def write_prediction_artifact(
@@ -708,6 +728,8 @@ if __name__ == "__main__":
     
     if args.train is not None:
         checkpoint = torch.load(checkpoint_path, map_location="cpu")
+        validate_initial_checkpoint_contract(
+            checkpoint, getattr(args, "renmin_split_contract", None))
         new_state_dict = OrderedDict()
         has_module_prefix = any(k.startswith("module.") for k in checkpoint["model"])
         for k, v in checkpoint["model"].items():

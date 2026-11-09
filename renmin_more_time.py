@@ -12,11 +12,11 @@ from skmultilearn.model_selection import IterativeStratification
 
 
 
-# Compatibility y columns stay [die,plasma,crrt,delayed]; stratify on 0/2/3 only.
-STRATIFY_LABELS = [0, 2, 3]
-STRATIFY_OUTCOMES = ("ICU mortality", "CRRT initiation", "delayed liberation")
-RENMIN_SPLIT_PROTOCOL = "v3_preview_patient3_v1"
-RENMIN_SPLIT_SCHEMA = 2
+# Hospital y columns are [die, crrt, delayed].
+STRATIFY_LABELS = [0, 1, 2]
+STRATIFY_OUTCOMES = ("in-hospital mortality", "CRRT initiation", "delayed liberation")
+RENMIN_SPLIT_PROTOCOL = "v3_patient3_hospital_mortality_v2"
+RENMIN_SPLIT_SCHEMA = 3
 
 
 N_FOLDS = 80
@@ -107,7 +107,7 @@ def _split_cache_path(data_path, seed, n_folds):
     """Use a separate JSON cache for the three-outcome patient protocol, without overwriting old stay folds."""
     pkl_stem = os.path.splitext(os.path.basename(data_path))[0]
     cache_dir = os.path.join(os.path.dirname(os.path.abspath(data_path)),
-                             ".split_cache_patient3_v1")
+                             ".split_cache_patient3_v2")
     return os.path.join(cache_dir, f"{pkl_stem}_seed{seed}_nf{n_folds}.json")
 
 
@@ -131,9 +131,14 @@ def _atomic_write_json(target, obj):
 
 
 def _stratification_targets(y, stratify_labels=None):
-    """Validate only the binary stratification columns; the compatibility plasma label does not affect splits."""
+    """Validate three binary hospital labels or explicitly selected public stratification columns."""
     indices = tuple(STRATIFY_LABELS if stratify_labels is None else stratify_labels)
-    values = np.asarray(y)
+    try:
+        values = np.asarray(y)
+    except (TypeError, ValueError) as exc:
+        raise ValueError("Hospital y must contain exactly three columns [die, crrt, delayed]") from exc
+    if stratify_labels is None and (values.ndim != 2 or values.shape[1] != 3):
+        raise ValueError("Hospital y must contain exactly three columns [die, crrt, delayed]")
     if (values.ndim != 2 or not indices or len(set(indices)) != len(indices)
             or any(not isinstance(i, Integral) or isinstance(i, bool)
                    or i < 0 or i >= values.shape[1] for i in indices)):
@@ -288,7 +293,7 @@ def _patient3_protocol_matches(metadata):
 
 
 def _cache_valid(obj, n_samples, pkl_mtime, n_folds, *, seed, names,
-                 identity_sha256):
+                 identity_sha256, data_sha256):
     if not isinstance(obj, dict):
         return False
     m = obj.get("meta", {})
@@ -297,6 +302,7 @@ def _cache_valid(obj, n_samples, pkl_mtime, n_folds, *, seed, names,
             and m.get("n_folds") == n_folds
             and m.get("seed") == seed
             and m.get("identity_sha256") == identity_sha256
+            and m.get("data_sha256") == data_sha256
             and m.get("schema_version") == RENMIN_SPLIT_SCHEMA
             and _patient3_protocol_matches(m)
             and isinstance(obj.get("folds"), list)
@@ -360,9 +366,10 @@ and divide the fifth fold into validation/test. Expand back to sorted stay indic
     return expand(train_pat), expand(val_pat), expand(test_pat)
 
 
-def _compute_fewshot_folds(y, train_indices, seed, n_folds, *, names):
+def _compute_fewshot_folds(y, train_indices, seed, n_folds, *, names,
+                           stratify_labels=None):
     """Stratify training patients by three OR-aggregated labels, then expand all their stays without splitting patients."""
-    targets = _stratification_targets(y)
+    targets = _stratification_targets(y, stratify_labels)
     if len(names) != len(targets):
         raise ValueError("Labels and sample names have different lengths")
     train = _checked_stay_indices(train_indices, len(names), "train")
@@ -396,7 +403,7 @@ def build_patient3_partitions(y, names, seed, n_folds=N_FOLDS):
     validate_patient_partitions(names, train, validation, test, folds, n_folds)
     return {
         "schema_version": RENMIN_SPLIT_SCHEMA, "protocol": RENMIN_SPLIT_PROTOCOL,
-        "data_version": "v3_preview", "seed": int(seed), "n_samples": len(names),
+        "data_version": RENMIN_SPLIT_PROTOCOL, "seed": int(seed), "n_samples": len(names),
         "n_folds": int(n_folds), "split_unit": "patient", "fold_unit": "patient",
         "stratify_labels": list(STRATIFY_LABELS),
         "stratify_outcomes": list(STRATIFY_OUTCOMES),
@@ -405,20 +412,26 @@ def build_patient3_partitions(y, names, seed, n_folds=N_FOLDS):
     }
 
 
-def renmin_split_contract(y, names, train, validation, test, folds, seed, ratio):
-    """Bind new checkpoints/predictions to actual partitions and budgets rather than relabeling old runs."""
+def renmin_split_contract(y, names, train, validation, test, folds, seed, ratio, *,
+                           data_path, ventilation_path=None):
+    """Bind checkpoints and predictions to hospital inputs, patient partitions, and label budgets."""
     indices = {"train": train, "validation": validation, "test": test, "folds": folds}
     encoded = json.dumps(indices, sort_keys=True, separators=(",", ":")).encode()
-    return {"protocol": RENMIN_SPLIT_PROTOCOL, "seed": int(seed),
+    contract = {"schema_version": RENMIN_SPLIT_SCHEMA,
+            "protocol": RENMIN_SPLIT_PROTOCOL, "seed": int(seed),
+            "data_sha256": _sha256_file(data_path),
             "identity_sha256": _split_identity_sha256(y, names),
             "partition_indices_sha256": hashlib.sha256(encoded).hexdigest(),
             "few_shot_ratio": 1.0 if ratio is None else float(ratio)}
+    if ventilation_path is not None:
+        contract["ventilation_sha256"] = _sha256_file(ventilation_path)
+    return contract
 
 
 def validate_renmin_checkpoint_contract(checkpoint, expected):
     """Allow evaluation only with a checkpoint bound to the current patient partition and label budget."""
     if expected is not None and checkpoint.get("renmin_split_contract") != expected:
-        raise ValueError("Checkpoint is not bound to the current three-outcome patient partition/budget; do not relabel old results on new test patients")
+        raise ValueError("Checkpoint is not bound to the current hospital inputs, three-outcome patient partition, and label budget")
 
 
 def _select_fewshot_folds(folds, few_shot_ratio, n_folds=None):
@@ -445,6 +458,9 @@ constructs and atomically writes it, barriers synchronize distributed readers.""
         data = pickle.load(f)
     x, y, names = data["x"], data["y"], data["names"]
     n_samples = len(x)
+    targets = _stratification_targets(y)
+    if len(targets) != n_samples or len(names) != n_samples:
+        raise ValueError("Hospital x, y, and names must have matching sample counts")
     if partitions_path is not None:
         train_indices, val_indices, test_indices, folds = \
             load_explicit_partitions(
@@ -456,6 +472,7 @@ constructs and atomically writes it, barriers synchronize distributed readers.""
     pkl_mtime = os.path.getmtime(data_path)
     cache_file = _split_cache_path(data_path, seed, N_FOLDS)
     identity_sha256 = _split_identity_sha256(y, names)
+    data_sha256 = _sha256_file(data_path)
     rank, world_size, is_dist = _ddp_info()
 
     def _load_valid():
@@ -468,7 +485,7 @@ constructs and atomically writes it, barriers synchronize distributed readers.""
             return None
         return obj if _cache_valid(
             obj, n_samples, pkl_mtime, N_FOLDS, seed=seed, names=names,
-            identity_sha256=identity_sha256) else None
+            identity_sha256=identity_sha256, data_sha256=data_sha256) else None
 
     def _compute():
         payload = build_patient3_partitions(y, names, seed, N_FOLDS)
@@ -476,7 +493,7 @@ constructs and atomically writes it, barriers synchronize distributed readers.""
                 "test": payload["test"], "folds": payload["folds"],
                 "meta": {**{k: v for k, v in payload.items()
                              if k not in ("train", "validation", "test", "folds")},
-                         "pkl_mtime": pkl_mtime}}
+                         "pkl_mtime": pkl_mtime, "data_sha256": data_sha256}}
 
     cache = _load_valid() if rank == 0 or not is_dist else None
     if is_dist:
@@ -614,7 +631,7 @@ the filter to each provided index list, including training-budget folds."""
             if first_start is not None:
                 if float(first_start[1]) < window_hours:
                     return False  
-            elif y_all[i] is not None and y_all[i][2] == 1:
+            elif y_all[i] is not None and y_all[i][1] == 1:
                 return False  
         return True
 
@@ -665,7 +682,8 @@ def load_renmin_mortality_more(
     x, y, names, train_indices, val_indices, test_indices, folds = \
         _load_data_common(data_path, seed, partitions_path=partitions_path)
     split_contract = renmin_split_contract(
-        y, names, train_indices, val_indices, test_indices, folds, seed, few_shot_ratio)
+        y, names, train_indices, val_indices, test_indices, folds, seed, few_shot_ratio,
+        data_path=data_path)
     win = 48.0
     max_time = None
     if win is not None:
@@ -726,7 +744,8 @@ def load_renmin_crrt_time(
     x, y, names, train_indices, val_indices, test_indices, folds = \
         _load_data_common(data_path, seed, partitions_path=partitions_path)
     split_contract = renmin_split_contract(
-        y, names, train_indices, val_indices, test_indices, folds, seed, few_shot_ratio)
+        y, names, train_indices, val_indices, test_indices, folds, seed, few_shot_ratio,
+        data_path=data_path)
     win = 48.0
     max_time = None
     if win is not None:
@@ -740,7 +759,7 @@ def load_renmin_crrt_time(
         print(f"[crrt] landmark_{win:g}h: train {len(train_indices)} / "
               f"val {len(val_indices)} / test {len(test_indices)} "
               f"(truncate events at t<{win:g}h)")
-    y_copy = [yi[2] for yi in y]  
+    y_copy = [yi[1] for yi in y]
     vocab = _build_vocab_from_data(x)
     lab_bin_funcs = _get_lab_bin_funcs_from_split(x, train_indices, max_time=max_time)
     selected_indices = _select_fewshot_folds(folds, few_shot_ratio)
@@ -828,7 +847,8 @@ def load_renmin_delayed_weaning_time(
     x, y, names, train_indices, val_indices, test_indices, folds = \
         _load_data_common(data_path, seed, partitions_path=partitions_path)
     split_contract = renmin_split_contract(
-        y, names, train_indices, val_indices, test_indices, folds, seed, few_shot_ratio)
+        y, names, train_indices, val_indices, test_indices, folds, seed, few_shot_ratio,
+        data_path=data_path, ventilation_path=_vent_intervals_sidecar_path(data_path))
     win = 48.0
     if not delayed_onvent:
         raise ValueError("Current delayed-liberation tasks require the onvent cohort at 48h")
