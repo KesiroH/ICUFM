@@ -16,7 +16,13 @@ The eICU builder reads `data/eICU/eICU/raw/` and writes `data/eICU/eICU/quads_da
 
 ## Hospital canonical file
 
-Top-level `x / y / names / icu_intime / icu_outtime / death_time_steps / crrt_events` are stay-aligned. Compatibility labels are `[die, plasma, crrt, delayed]`, but current stratification/folds use only columns 0/2/3. A patient's stays always share one partition and training fold.
+Top-level `x / y / names / icu_intime / icu_outtime / death_time_steps / crrt_events / crrt_time_steps` are stay-aligned. Labels are exactly `[die, crrt, delayed]`: in-hospital mortality, CRRT initiation, and delayed liberation at columns 0/1/2. All three columns participate in patient-level stratification. A patient's stays always share one partition and training fold.
+
+In-hospital mortality is determined by the death-information record associated with the same patient and visit. A valid death time gives 1, no death record gives 0, and a death record with no parseable time gives a missing label. Death times are not bounded by ICU discharge; their offsets remain relative to ICU admission.
+
+Hospital partitions use schema 3 and protocol `v3_patient3_hospital_mortality_v2`. Partitions and checkpoint contracts bind the canonical input SHA-256, label/sample identity, patient partitions, and label budget. Default semantic vocabulary caches include the canonical input SHA-256 in their filename.
+
+Delayed-liberation checkpoint contracts additionally bind the ventilation-interval sidecar SHA-256, which determines the landmark cohort and labels.
 
 The canonical path is `data/renmin/renmin_v2.4.pkl`; the ventilation sidecar is `vent_intervals_renmin_v2.4.pkl` beside it. Hospital Excel files belong in `data/renmin/raw/`. Preserve their original Chinese filename prefixes, column names, keywords, and category keys; see [CHINESE_SCHEMA.md](CHINESE_SCHEMA.md).
 

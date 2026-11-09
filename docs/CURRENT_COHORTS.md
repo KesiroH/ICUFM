@@ -12,12 +12,12 @@ Globally exclude 2594 cross-release matched patients from MIMIC-III before parti
 
 ## Hospital
 
-The canonical filename `data/renmin/renmin_v2.4.pkl` is an input interface, not retention of a v2.4 experiment. The current partition protocol is `v3_preview_patient3_v1` with seed 67736. Only source label columns 0/2/3 participate in three-outcome patient-OR stratification. Training patients are assigned to 80 mutually exclusive folds. Budgets use the first 1/2/4/8/16/80 folds, keeping all stays of a patient together.
+The canonical input is `data/renmin/renmin_v2.4.pkl` with exactly three label columns `[die, crrt, delayed]`. The partition protocol is `v3_patient3_hospital_mortality_v2`, schema 3, with seed 67736. Columns 0/1/2 participate in three-outcome patient-OR stratification. Training patients are assigned to 80 mutually exclusive folds. Budgets use the first 1/2/4/8/16/80 folds, keeping all stays of a patient together.
 
 | Task | Definition |
 | --- | --- |
-| ICU mortality | ICU duration >=48h, no death before 48h; input t<48h |
+| In-hospital mortality | Death during the same hospital admission, including after ICU discharge; ICU duration >=48h, no death before 48h; input t<48h relative to ICU admission |
 | CRRT initiation | ICU duration >=48h, no target CRRT before 48h; input t<48h |
 | Delayed liberation | ICU duration >=48h, invasively ventilated with unresolved outcome at 48h; positive when ventilation span >=168h; input t<48h |
 
-Fit bins on the full eligible task training partition only, then keep them fixed across budgets, validation, and test. Hospital checkpoints encode the partition/budget contract, validated at final evaluation; old four-label/stay-fold artifacts are rejected. Results are in the article/Supplementary Information, not this source package.
+Fit bins on the full eligible task training partition only, then keep them fixed across budgets, validation, and test. Hospital checkpoints encode the canonical input hash and partition/budget contract, validated at final evaluation. Results are in the article/Supplementary Information, not this source package.

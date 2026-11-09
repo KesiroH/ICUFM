@@ -74,11 +74,10 @@ Category keys recur in `dataset/dataloader.py`, `renmin_more_time.py`, `models/t
 
 ## Label and nursing matching terms
 
-These are original literal substring/equality checks, not newly proposed definitions. Compatibility plasma labeling remains in the source schema but is not used for current three-outcome stratification. The current delayed-liberation onvent definition is described in `CURRENT_COHORTS.md`.
+CRRT and ventilation labels use the following literal substring/equality checks. In-hospital mortality uses the death-information record for the same patient and visit. The delayed-liberation onvent definition is described in `CURRENT_COHORTS.md`.
 
 | Original string | English explanation |
 | --- | --- |
-| `血浆置换` | Plasma exchange |
 | `滤过` | Filtration substring used in the original CRRT order rule |
 | `连续性肾脏替代治疗` | Continuous renal replacement therapy |
 | `有创呼吸机辅助通气` | Invasive ventilator-assisted ventilation |
@@ -88,7 +87,7 @@ These are original literal substring/equality checks, not newly proposed definit
 
 ## Leakage-filter vocabulary
 
-Preserve the exact original token list and ordering, including repeated tokens across configured groups. The explanations do not broaden/narrow matching. A clinical translation is not evidence that a new English keyword would select the same records.
+The following literal substrings filter categorical event names. Configured ordering and repeated tokens are retained.
 
 | Original string | English explanation |
 | --- | --- |
@@ -112,7 +111,7 @@ Preserve the exact original token list and ordering, including repeated tokens a
 | `萘莫司他` | Nafamostat |
 | `股静脉穿刺置管术` | Femoral-vein catheterization |
 
-The same filter also includes the plasma-exchange term above and the English token `CRRT`. These are not patient observations or evidence of a completed experiment.
+The same filter also includes the English token `CRRT`.
 
 ## Synthetic fixture tokens and derived feature keys
 
