@@ -29,7 +29,7 @@ def count_row(names, indices, labels, *, task, split, stage, budget=""):
     """Export aggregate counts only, not patient or stay identifiers."""
     positive = sum(int(labels[i]) for i in indices)
     return {
-        "data_version": "v3_preview", "split_protocol": R.RENMIN_SPLIT_PROTOCOL,
+        "data_version": R.RENMIN_SPLIT_PROTOCOL, "split_protocol": R.RENMIN_SPLIT_PROTOCOL,
         "task": task, "split": split, "filter_stage": stage,
         "label_budget": budget, "patients": len({R._patient_of(names[i]) for i in indices}),
         "icu_stays": len(indices), "positive_stays": positive,
@@ -50,7 +50,7 @@ def filter_current_tasks(data_path, names, payload, counts, labels):
         else:
             key = "mortality" if task == "renmin_mortality_time" else "crrt"
             eligible = R._filter_landmark(data_path, key, all_groups, window_hours=48.0)
-            label_index = 0 if key == "mortality" else 2
+            label_index = 0 if key == "mortality" else 1
             outcome = [int(row[label_index]) for row in labels]
         final = [[i for i in group if counts[i] >= 5] for group in eligible]
         for groups, stage in ((eligible, "task_eligible_before_min_inputs"),
@@ -89,6 +89,8 @@ def prepare(data_path, output_dir, seed=SEED, n_folds=80, include_task_counts=Tr
         data = pickle.load(handle)
     labels = data["y"]
     names = data["names"]
+    if len(data["x"]) != len(names):
+        raise ValueError("Hospital x, y, and names must have matching sample counts")
     payload = R.build_patient3_partitions(labels, names, seed, n_folds)
     payload["data_sha256"] = digest
     repeated = R.build_patient3_partitions(labels, names, seed, n_folds)
@@ -114,7 +116,7 @@ def prepare(data_path, output_dir, seed=SEED, n_folds=80, include_task_counts=Tr
                         if include_task_counts else ([], []))
     if R._sha256_file(data_path) != digest:
         raise RuntimeError("Source PKL changed during construction; canceling output")
-    report = {"data_version": "v3_preview", "protocol": R.RENMIN_SPLIT_PROTOCOL,
+    report = {"data_version": R.RENMIN_SPLIT_PROTOCOL, "protocol": R.RENMIN_SPLIT_PROTOCOL,
               "generated_at": datetime.now(timezone.utc).isoformat(),
               "status": "PASS_PATIENT3_PARTITIONS_AND_FOLDS",
               "stratify_labels": list(R.STRATIFY_LABELS),
@@ -138,7 +140,7 @@ def prepare(data_path, output_dir, seed=SEED, n_folds=80, include_task_counts=Tr
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-path", type=Path, default=ROOT / "data/renmin/renmin_v2.4.pkl")
-    parser.add_argument("--output-dir", type=Path, default=ROOT / "runtime/review/renmin_patient3")
+    parser.add_argument("--output-dir", type=Path, default=ROOT / "runtime/review/renmin_patient3_v2")
     parser.add_argument("--skip-task-counts", action="store_true",
                         help="Build/validate only partitions/folds, without clinical task-cohort counts")
     args = parser.parse_args()

@@ -74,7 +74,7 @@ def build_command(unit, plan, args):
                    or plan["paths"]["qwen_model"])
     renmin_data = resolve(root, args.renmin_data or plan["paths"]["renmin_data"])
     renmin_partitions = resolve(root, args.renmin_partitions or
-                               str(runtime / "renmin_patient3/partitions.json"))
+                               str(runtime / "renmin_patient3_v2/partitions.json"))
     split_root = resolve(root, args.public_split_root or
                          "export/v3.0_public_split67736/patient_splits_no_untimed_icd")
     cache_root = resolve(root, args.cache_root or str(runtime / "cache/pretraining"))

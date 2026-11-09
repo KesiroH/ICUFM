@@ -15,7 +15,11 @@ Previews do not load clinical data or start training. External paths are shorten
 
 ## Preparation and training
 
-Configure the canonical inputs described in [INPUT_FORMAT.md](../../docs/INPUT_FORMAT.md). Follow [the MIMIC matching workflow](../../docs/MIMIC336_INTEGRATION.md) to export reviewed exclusions. Then run:
+Configure the canonical inputs described in [INPUT_FORMAT.md](../../docs/INPUT_FORMAT.md). Follow [the MIMIC matching workflow](../../docs/MIMIC336_INTEGRATION.md) to export reviewed exclusions.
+
+Hospital labels are exactly `[die, crrt, delayed]`, representing in-hospital mortality, CRRT initiation, and delayed liberation. Hospital partitions use schema 3 and protocol `v3_patient3_hospital_mortality_v2`; their default location is `runtime/review/renmin_patient3_v2/partitions.json`.
+
+Run the configured preparation and training units:
 
 ```bash
 python -B scripts/review/run_experiment.py --unit prepare/public --run
