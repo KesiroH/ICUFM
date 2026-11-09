@@ -5,7 +5,7 @@
   "provenance": {
     "matrix_source": "configs/experiment_plan.json",
     "current_public_config": "scripts/v3.0_public_split67736/v30_config.py",
-    "current_renmin_protocol": "v3_preview_patient3_v1",
+    "current_renmin_protocol": "v3_patient3_hospital_mortality_v2",
     "split_and_training_seed": 67736,
     "pretraining_global_batch_size": 128
   },
@@ -44,12 +44,11 @@
     "seed": 67736,
     "source_label_columns": [
       0,
-      2,
-      3
+      1,
+      2
     ],
     "source_label_order": [
       "die",
-      "plasma",
       "crrt",
       "delayed"
     ],
@@ -92,7 +91,7 @@
     "min_items": 5,
     "max_tokens": 1024,
     "delayed_onvent": true,
-    "description": "Partitions and folds use patient-level OR aggregation of three outcomes; budgets use the first 1/2/4/8/16/80 patient folds. Plasma is excluded from stratification."
+    "description": "Partitions and folds use patient-level OR aggregation of in-hospital mortality, CRRT initiation, and delayed liberation; budgets use the first 1/2/4/8/16/80 patient folds."
   },
   "pretraining_parameters": {
     "epochs": 50,
