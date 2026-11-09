@@ -68,6 +68,37 @@ class TestMedianScalerPreprocessor(unittest.TestCase):
             pp.transform(np.zeros((2, 2), dtype=np.float32))
 
 
+class TestHospitalClassicLabelSchema(unittest.TestCase):
+    def test_task_indices_follow_three_label_schema(self):
+        from main_classicml_renmin import DATASET_LABEL_INDEX
+        self.assertEqual(
+            [DATASET_LABEL_INDEX[key] for key in (
+                "renmin_mortality_time", "renmin_crrt_time",
+                "renmin_delayed_weaning_time")],
+            [0, 1, 2])
+        self.assertEqual(DATASET_LABEL_INDEX["mimiciii_mortality"], 0)
+        self.assertEqual(DATASET_LABEL_INDEX["mimiciv_mortality"], 0)
+        self.assertEqual(DATASET_LABEL_INDEX["eicu_mortality"], 0)
+
+    def test_delayed_onvent_replacement_retains_three_columns(self):
+        from main_classicml_renmin import _with_delayed_onvent_labels
+        original = [[1, 0, 0], [0, 1, 1], [1, 1, 1]]
+        current = _with_delayed_onvent_labels(original, {0: 1, 1: 0})
+        self.assertEqual(current, [[1, 0, 1], [0, 1, 0], [1, 1, 0]])
+        self.assertEqual(original, [[1, 0, 0], [0, 1, 1], [1, 1, 1]])
+        self.assertTrue(all(len(row) == 3 for row in current))
+
+    def test_delayed_onvent_replacement_rejects_four_columns(self):
+        from main_classicml_renmin import _with_delayed_onvent_labels
+        with self.assertRaisesRegex(ValueError, "exactly three columns"):
+            _with_delayed_onvent_labels([[1, 0, 0, 1]], {0: 1})
+
+    def test_delayed_onvent_replacement_rejects_nonbinary_override(self):
+        from main_classicml_renmin import _with_delayed_onvent_labels
+        with self.assertRaisesRegex(ValueError, "binary"):
+            _with_delayed_onvent_labels([[1, 0, 0]], {0: 2})
+
+
 class _ModelTestBase:
     """Shared LR/MLP assertions; subclasses provide make_model and model_file."""
 

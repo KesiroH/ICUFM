@@ -57,7 +57,7 @@ class TestReviewExperimentPlan(unittest.TestCase):
             "downstream/main/renmin/renmin_delayed_weaning_time/1%/ehrfm")
         self.assertIn("--delayed_onvent", command)
         self.assertEqual(command[command.index("--few_shot_ratio") + 1], "0.0125")
-        self.assertTrue(Path(command[command.index("--renmin_partitions") + 1]).as_posix().endswith("renmin_patient3/partitions.json"))
+        self.assertTrue(Path(command[command.index("--renmin_partitions") + 1]).as_posix().endswith("renmin_patient3_v2/partitions.json"))
 
     def test_public_dedup_and_untimed_filter_paths(self):
         command, _, _, _, _ = self.command("downstream/main/public/mimiciii_mortality/gru")

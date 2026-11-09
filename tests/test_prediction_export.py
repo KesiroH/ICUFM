@@ -54,11 +54,11 @@ class TestPredictionArtifact(unittest.TestCase):
                 args,
                 Path("checkpoint-prc.pth"),
             )
-            saved = np.load(output)
-            np.testing.assert_array_equal(saved["labels"], np.array([1, 0]))
-            np.testing.assert_array_equal(saved["sample_ids"], np.array([10, 11]))
-            np.testing.assert_array_equal(saved["cluster_ids"], np.array([3, 3]))
-            self.assertTrue(np.all((saved["scores"] > 0) & (saved["scores"] < 1)))
+            with np.load(output) as saved:
+                np.testing.assert_array_equal(saved["labels"], np.array([1, 0]))
+                np.testing.assert_array_equal(saved["sample_ids"], np.array([10, 11]))
+                np.testing.assert_array_equal(saved["cluster_ids"], np.array([3, 3]))
+                self.assertTrue(np.all((saved["scores"] > 0) & (saved["scores"] < 1)))
             metadata = json.loads(output.with_suffix(".json").read_text())
             self.assertEqual(metadata["dataset"], "mimiciii_mortality")
             self.assertEqual(metadata["seed"], 7778)

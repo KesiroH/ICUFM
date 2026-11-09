@@ -2,7 +2,7 @@
 
 Synthetic PKLs/sidecars check each boundary. The optional authorized-data
 anchor retains the historical manual expectation of 3886 stays and 1748
-positives; it is skipped when the private data/sidecar is unavailable.
+positives; it requires explicit EHRFM_RUN_AUTHORIZED_DATA_TESTS=1 and local data.
 Run from the package root: PYTHONPATH=. python -B tests/test_delayed_onvent.py."""
 import os
 import pickle
@@ -50,7 +50,7 @@ def _write_fixture(tmpdir):
             iv[nm] = intervals
     with open(pkl_path, "wb") as f:
         pickle.dump({"names": names, "icu_intime": icu_in, "icu_outtime": icu_out,
-                     "x": [[] for _ in names], "y": [[0, 0, 0, 0] for _ in names]}, f)
+                     "x": [[] for _ in names], "y": [[0, 0, 0] for _ in names]}, f)
     with open(_vent_intervals_sidecar_path(pkl_path), "wb") as f:
         pickle.dump(iv, f)
     return pkl_path, names
@@ -76,9 +76,10 @@ class TestDelayedOnventCohort(unittest.TestCase):
                 _delayed_onvent_cohort_and_labels(pkl_path)
 
     @unittest.skipUnless(
-        os.path.exists("data/renmin/renmin_v2.4.pkl")
+        os.environ.get("EHRFM_RUN_AUTHORIZED_DATA_TESTS") == "1"
+        and os.path.exists("data/renmin/renmin_v2.4.pkl")
         and os.path.exists("data/renmin/vent_intervals_renmin_v2.4.pkl"),
-        "Private data or sidecar unavailable")
+        "Authorized-data checks are disabled or local inputs unavailable")
     def test_real_data_anchor(self):
         """Check the historical authorized-data cohort-size/positive-count anchor."""
         keep_mask, labels = _delayed_onvent_cohort_and_labels(

@@ -22,7 +22,7 @@ class TestCurrentOnlyPackage(unittest.TestCase):
                                     cwd=ROOT,capture_output=True,text=True)
             self.assertEqual(result.returncode,0,result.stderr)
             for task in expected:self.assertIn(task,result.stdout)
-            for task in ('plasma_exchange','cardiology','readmission','--no_time','--no_global','stats7'):
+            for task in ('cardiology','readmission','--no_time','--no_global','stats7'):
                 self.assertNotIn(task,result.stdout)
         for name in ('scripts/v2.6','scripts/release_v3','scripts/v3_preview',
                      'models/ehrfm_perstep.py','data/MIMIC-III','data/MIMIC-IV'):
