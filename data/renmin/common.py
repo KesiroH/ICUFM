@@ -45,11 +45,11 @@ def _load_intime_repairs():
     """Read the original controlled ICU-admission-time repair; fail if it is absent."""
     import json
 
-    path = os.environ.get("EHRFM_INTIME_REPAIRS_PATH")
+    path = os.environ.get("ICUFM_INTIME_REPAIRS_PATH") or os.environ.get("EHRFM_INTIME_REPAIRS_PATH")
     if not path:
         raise RuntimeError(
             "Hospital preprocessing requires the original controlled ICU-admission-time repair. "
-            "Set EHRFM_INTIME_REPAIRS_PATH; patient identifiers/times are not included in this package."
+            "Set ICUFM_INTIME_REPAIRS_PATH; patient identifiers/times are not included in this package."
         )
     try:
         with open(path, encoding="utf-8") as handle:

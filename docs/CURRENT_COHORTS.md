@@ -4,8 +4,8 @@
 
 | Database | Canonical input | Pretraining window | Downstream task |
 | --- | --- | --- | --- |
-| MIMIC-III v1.4 | mimic3_336h_dedup2594_no_untimed_icd.pkl | First 336h after hospital admission | Hospital duration >=48h; first 48h inputs predict in-hospital mortality |
-| MIMIC-IV v3.1 | mimic4_336h_no_untimed_icd.pkl | First 336h after hospital admission | Same definition |
+| MIMIC-III v1.4 | mimic3_336h_dedup2594_no_untimed_icd.pkl | First 336h after ICU admission | Duration >=48h; first 48h inputs after ICU admission predict in-hospital mortality |
+| MIMIC-IV v3.1 | mimic4_336h_no_untimed_icd.pkl | First 336h after ICU admission | Same definition |
 | eICU v2.0 | eicu_48h.pkl | At most 48h after ICU admission | In-hospital mortality; no extra survival/continued-ICU-through-48h requirement |
 
 Globally exclude 2594 cross-release matched patients from MIMIC-III before partitioning and retain MIMIC-IV records. Build shared seed-67736 patient partitions, remove the specified untimed ICD events, and rebind the same members to cleaned data. Pretraining and downstream use these explicit approximately 80/10/10 patient partitions; no patient crosses partitions. Public tasks use all labels, not stay-budget folds. Minimum inputs: 5 events; maximum: 1024.

@@ -38,7 +38,7 @@ def source_filter():
     path = COMPONENT / "filter_mimiciii_overlaps.py"
     if sha256_file(path) != FILTER_SHA256:
         raise ValueError("Supplied exclusion validator has changed; re-audit the component")
-    name = "ehrfm_supplied_mimic336_filter"
+    name = "icufm_supplied_mimic336_filter"
     spec = importlib.util.spec_from_file_location(name, path)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
@@ -88,7 +88,7 @@ def export_exclusions(matches, match_summary, input_paths, output_dir, *, expect
     if before_matches != sha256_file(matches) or before_summary != sha256_file(match_summary):
         raise ValueError("Matching artifacts changed during validation")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix="ehrfm-exclusions-", dir=output.parent) as temporary:
+    with tempfile.TemporaryDirectory(prefix="icufm-exclusions-", dir=output.parent) as temporary:
         stage = Path(temporary) / "complete"
         stage.mkdir()
         ids = stage / "mimiciii_excluded_2594_subject_ids.txt"

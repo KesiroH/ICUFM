@@ -1,5 +1,5 @@
 """
-EHRFM Pretraining with Cosine Distance Categorical MLM.
+ICUFM Pretraining with Cosine Distance Categorical MLM.
 
 Usage:
   # Single dataset
@@ -125,7 +125,7 @@ def _call_pretrain_loader(database, args):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="EHRFM Pretraining")
+    parser = argparse.ArgumentParser(description="ICUFM Pretraining")
     parser.add_argument("--dataset", type=str, default="all",
                         choices=list(LOADERS.keys()) + list(JOINT_PRETRAIN_LOADERS.keys()))
     parser.add_argument("--epochs", type=int, default=50)

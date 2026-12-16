@@ -3,11 +3,13 @@
 import argparse
 import ast
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -64,6 +66,14 @@ class TestReviewExperimentPlan(unittest.TestCase):
         self.assertTrue(command[command.index("--data_path") + 1].endswith("dedup2594_no_untimed_icd.pkl"))
         self.assertIn("--public_patient_partitions", command)
         self.assertNotIn("--train", command)
+
+    def test_public_datasets_use_icu_admission_and_icufm_env_fallback(self):
+        for name in ("mimiciii_mortality", "mimiciv_mortality", "eicu_mortality"):
+            self.assertEqual(self.plan["public_datasets"][name]["time_origin"], "icu_admission")
+        with patch.dict(os.environ, {"ICUFM_EMBED_MODEL_PATH": "/tmp/icufm-qwen",
+                                     "EHRFM_EMBED_MODEL_PATH": "/tmp/ehrfm-qwen"}, clear=False):
+            _, env, _, _, _ = self.command("pretrain/semantic_grouped/all")
+            self.assertEqual(env["ICUFM_EMBED_MODEL_PATH"], str(Path("/tmp/icufm-qwen").resolve()))
 
     def test_every_generated_argument_exists_in_original_cli(self):
         for unit in self.units.values():

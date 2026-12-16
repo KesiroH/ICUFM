@@ -70,7 +70,8 @@ def build_command(unit, plan, args):
     """Build argv, environment additions, and input requirements without accessing clinical data by default."""
     root = args.root.resolve()
     runtime = resolve(root, args.output_root or plan["paths"]["runtime_root"])
-    qwen = resolve(root, args.qwen_model or os.environ.get("EHRFM_EMBED_MODEL_PATH")
+    qwen = resolve(root, args.qwen_model or os.environ.get("ICUFM_EMBED_MODEL_PATH")
+                   or os.environ.get("EHRFM_EMBED_MODEL_PATH")
                    or plan["paths"]["qwen_model"])
     renmin_data = resolve(root, args.renmin_data or plan["paths"]["renmin_data"])
     renmin_partitions = resolve(root, args.renmin_partitions or
@@ -82,6 +83,7 @@ def build_command(unit, plan, args):
         cache_root / (db + ("_w48.pth" if db == "eicu" else "_w336.pth"))))
         for db in ("mimiciii", "mimiciv", "eicu")}
     environment = {"PYTHONDONTWRITEBYTECODE": "1", "PYTHONPATH": str(root),
+                   "ICUFM_EMBED_MODEL_PATH": str(qwen),
                    "EHRFM_EMBED_MODEL_PATH": str(qwen)}
     required = []
     cache_sidecars = []
@@ -275,7 +277,7 @@ def main():
         if not args.unit or args.unit not in units:
             parser.error("Use --list and pass the complete --unit identifier")
         command, environment, required, output, sidecars = build_command(units[args.unit], plan, args)
-        print("EHRFM: command preview; pass --run to execute.", flush=True)
+        print("ICUFM: command preview; pass --run to execute.", flush=True)
         print("cwd=. (package root; host-specific paths hidden in this preview)", flush=True)
         print(format_command_preview(command, environment, args.root.resolve()), flush=True)
         if not args.run:

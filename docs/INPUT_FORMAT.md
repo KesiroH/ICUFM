@@ -6,11 +6,11 @@ Events have the form `(time_hours, feature_name, value, unit)`. Numerical values
 
 Top-level `x / y / name / offsets` are patient-aligned. `x[patient][stay]` is an event sequence; `y[patient][stay]` includes duration and in-hospital mortality at positions 0/1. `name` stores patient identifiers and `offsets` the relative admission times among a patient's stays. Preserve source metadata and time origins.
 
-Default inputs are `pretrain_data/mimic3_336h.pkl`, `pretrain_data/mimic4_336h.pkl`, and `pretrain_data/eicu_48h.pkl`. MIMIC uses hospital-admission reference times; eICU uses ICU-admission offsets. The full official-MIMIC-table-to-336-hour producer is not included.
+Default inputs are `pretrain_data/mimic3_336h.pkl`, `pretrain_data/mimic4_336h.pkl`, and `pretrain_data/eicu_48h.pkl`. MIMIC and eICU use ICU-admission reference times. The full official-MIMIC-table-to-336-hour producer is not included.
 
 Preparation requires `reusable_exclusion_list/mimiciii_excluded_2594_subject_ids.txt` and `mimiciii_excluded_2594_pairs.csv`. Generate reviewed matching outputs with `source_components/mimic336/ehrfm_pretrain/match_mimic_patients.py`, then export them with `scripts/review/export_mimic_exclusions.py`. The exporter checks one-to-one high-confidence matches, the study count, and the four source hashes; it previews by default and refuses existing output directories. See [matching instructions](MIMIC336_INTEGRATION.md).
 
-Apply global exclusion only once to the original canonical MIMIC-III input. Main-workflow schema-1 partitions bind source hashes, patient order, and seed 67736; its compact caches reuse those members. Do not substitute the standalone component's array-sliced caches.
+Apply global exclusion only once to the original canonical MIMIC-III input. Main-workflow schema-1 partitions bind source hashes, patient order, and seed 67736; its compact caches reuse those members.
 
 The eICU builder reads `data/eICU/eICU/raw/` and writes `data/eICU/eICU/quads_data_v3.pkl`. Its conversion to the required canonical `pretrain_data/eicu_48h.pkl` interface must be supplied separately.
 
@@ -26,10 +26,10 @@ Delayed-liberation checkpoint contracts additionally bind the ventilation-interv
 
 The canonical path is `data/renmin/renmin_v2.4.pkl`; the ventilation sidecar is `vent_intervals_renmin_v2.4.pkl` beside it. Hospital Excel files belong in `data/renmin/raw/`. Preserve their original Chinese filename prefixes, column names, keywords, and category keys; see [CHINESE_SCHEMA.md](CHINESE_SCHEMA.md).
 
-Set `EHRFM_INTIME_REPAIRS_PATH` to the authorized correction JSON. It must contain exactly the top-level fields `schema_version=1` and `repairs`; `repairs` must contain exactly one correction with `stay_id / old_intime / new_intime`. Times must be parseable timezone-naive strings. Actual correction values must come from the authorized source records; an empty repair list is rejected.
+Set `ICUFM_INTIME_REPAIRS_PATH` to the authorized correction JSON. It must contain exactly the top-level fields `schema_version=1` and `repairs`; `repairs` must contain exactly one correction with `stay_id / old_intime / new_intime`. Times must be parseable timezone-naive strings. Actual correction values must come from the authorized source records; an empty repair list is rejected.
 
 ```bash
-export EHRFM_INTIME_REPAIRS_PATH=/path/to/renmin_intime_repairs.json
+export ICUFM_INTIME_REPAIRS_PATH=/path/to/renmin_intime_repairs.json
 python -B data/renmin/process_data.py --window full
 python -B data/renmin/process_label.py
 python -B data/renmin/align.py --x_path data/renmin/x_data_full.pkl --out data/renmin/renmin_v2.4.pkl --impute_out_last_event

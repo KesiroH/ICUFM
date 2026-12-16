@@ -1,4 +1,4 @@
-"""Synthetic regression tests for EHRFM-aligned count features.
+"""Synthetic regression tests for ICUFM-aligned count features.
 
 Cover bin counts, support filtering, invalid numerical inputs, event/category
 and global columns, no-NaN matrices, and LR/MLP fit/predict integration. Original
@@ -77,7 +77,7 @@ def _bin_funcs_from_quads(x_quads):
 class TestCountFeatureExtractor(unittest.TestCase):
 
     def test_bin_counts_with_real_bin_funcs(self):
-        """Verify value-to-bin assignment against the actual EHRFM bin functions."""
+        """Verify value-to-bin assignment against the actual ICUFM bin functions."""
         funcs = get_lab_bin_funcs(
             {"心率 次/分": [70, 75, 80, 85, 90, 95, 100, 105, 110, 115]})
         

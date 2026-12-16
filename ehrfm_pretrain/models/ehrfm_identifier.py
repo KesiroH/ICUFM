@@ -1,4 +1,4 @@
-"""EHRFM pretraining with database-specific discrete identifiers."""
+"""ICUFM pretraining with database-specific discrete identifiers."""
 
 from __future__ import annotations
 

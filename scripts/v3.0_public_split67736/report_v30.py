@@ -140,7 +140,7 @@ def render(absolute, paired, cohorts):
             f"{fmt(row, 'auroc')} |"
         )
     lines.extend((
-        "", "## Paired EHRFM differences", "",
+        "", "## Paired ICUFM differences", "",
         "| Dataset | Contrast | Metric | Difference (95% CI) |",
         "|---|---|---|---:|",
     ))

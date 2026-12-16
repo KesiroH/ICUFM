@@ -46,7 +46,7 @@ def main():
     old_manifest = old_root / "split_manifest.json"
     if not old_manifest.is_file():
         if old_root.exists() and any(old_root.iterdir()):
-            raise FileExistsError("Incomplete pre-cleaning partition directory; inspect manually or use a new EHRFM_V30_OUTPUT_ROOT")
+            raise FileExistsError("Incomplete pre-cleaning partition directory; inspect manually or use a new ICUFM_V30_OUTPUT_ROOT")
         canonical_data = module.CANONICAL_DATA
         canonical_root = module.SPLIT_ROOT
         try:

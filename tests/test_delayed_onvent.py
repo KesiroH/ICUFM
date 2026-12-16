@@ -2,7 +2,7 @@
 
 Synthetic PKLs/sidecars check each boundary. The optional authorized-data
 anchor retains the historical manual expectation of 3886 stays and 1748
-positives; it requires explicit EHRFM_RUN_AUTHORIZED_DATA_TESTS=1 and local data.
+positives; it requires explicit ICUFM_RUN_AUTHORIZED_DATA_TESTS=1 and local data.
 Run from the package root: PYTHONPATH=. python -B tests/test_delayed_onvent.py."""
 import os
 import pickle
@@ -76,7 +76,10 @@ class TestDelayedOnventCohort(unittest.TestCase):
                 _delayed_onvent_cohort_and_labels(pkl_path)
 
     @unittest.skipUnless(
-        os.environ.get("EHRFM_RUN_AUTHORIZED_DATA_TESTS") == "1"
+        (
+            os.environ.get("ICUFM_RUN_AUTHORIZED_DATA_TESTS") == "1"
+            or os.environ.get("EHRFM_RUN_AUTHORIZED_DATA_TESTS") == "1"
+        )
         and os.path.exists("data/renmin/renmin_v2.4.pkl")
         and os.path.exists("data/renmin/vent_intervals_renmin_v2.4.pkl"),
         "Authorized-data checks are disabled or local inputs unavailable")

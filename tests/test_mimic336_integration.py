@@ -20,17 +20,35 @@ class SourceIsolationTests(unittest.TestCase):
     def test_component_members_match_the_source_inventory(self):
         component = ROOT / "source_components/mimic336"
         rows = (component / "SHA256SUMS").read_text(encoding="utf-8").splitlines()
-        self.assertEqual(len(rows), 25)
+        self.assertEqual(len(rows), 7)
+        expected = {}
         for line in rows:
             digest, name = line.split("  ", 1)
+            expected[name] = digest
             self.assertEqual(BRIDGE.sha256_file(component / name), digest, name)
+        actual = {
+            path.relative_to(component).as_posix()
+            for path in component.rglob("*")
+            if path.is_file() and "__pycache__" not in path.parts
+        }
+        self.assertEqual(actual, set(expected) | {"SHA256SUMS"})
+        manifest = json.loads((component / "SOURCE_MANIFEST.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(manifest["files"]), 4)
+        for row in manifest["files"]:
+            self.assertEqual(row["sha256"], expected[row["path"]], row["path"])
+            self.assertEqual(row["bytes"], (component / row["path"]).stat().st_size, row["path"])
 
-    def test_colliding_core_modules_still_use_the_baseline_bytes(self):
+    def test_retained_component_modules_do_not_collide_with_core_modules(self):
+        component = ROOT / "source_components/mimic336"
         receipt = json.loads((ROOT / "INTEGRATION_MANIFEST.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(receipt["source_overlap"]), 4)
         for row in receipt["source_overlap"]:
+            self.assertTrue((component / row["component_path"]).is_file(), row["component_path"])
             if row["baseline_path_exists"]:
                 self.assertEqual(BRIDGE.sha256_file(ROOT / row["component_path"]),
                                  row["baseline_sha256"], row["component_path"])
+            else:
+                self.assertFalse((ROOT / row["component_path"]).exists(), row["component_path"])
 
 
 class ExclusionBridgeTests(unittest.TestCase):

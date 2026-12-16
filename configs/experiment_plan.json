@@ -23,21 +23,21 @@
       "data": "pretrain_data/mimic3_336h_dedup2594_no_untimed_icd.pkl",
       "window": 336,
       "landmark_hours": 48,
-      "time_origin": "hospital_admission"
+      "time_origin": "icu_admission"
     },
     "mimiciv_mortality": {
       "database": "mimiciv",
       "data": "pretrain_data/mimic4_336h_no_untimed_icd.pkl",
       "window": 336,
       "landmark_hours": 48,
-      "time_origin": "hospital_admission"
+      "time_origin": "icu_admission"
     },
     "eicu_mortality": {
       "database": "eicu",
       "data": "pretrain_data/eicu_48h.pkl",
       "window": 48,
       "landmark_hours": null,
-      "time_origin": "native_ICU_admission_48h_artifact"
+      "time_origin": "icu_admission"
     }
   },
   "renmin": {

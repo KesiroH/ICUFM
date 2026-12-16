@@ -1,15 +1,6 @@
 # MIMIC matching and workflow handoff
 
-The standalone component contains cross-release patient matching, MIMIC-III overlap filtering, event loaders, compact-cache construction, pretraining, and synthetic tests. It consumes already constructed 336-hour event files, not official raw MIMIC tables.
-
-## Choose the correct workflow
-
-| Path | Partitions and training configuration |
-| --- | --- |
-| Main workflow: `scripts/review/run_experiment.py` | Explicit shared patient partitions; seed 67736; post-cleaning, partition-bound caches; semantic/identifier/matched-eventwise controls |
-| Standalone component: `source_components/mimic336/ehrfm_pretrain/` | Reads an index permutation and slices 80/10/10 membership; standalone shell runner uses seed 3407; different cache and CLI contracts |
-
-Do not replace the main workflow's partitions or caches with those of the standalone component. Its pre-cleaning event-count checks also use a different stage of processing from the main cleaned analytical cohort.
+`source_components/mimic336/` provides conservative cross-release patient matching (`match_mimic_patients.py`), MIMIC-III overlap-exclusion validation/filtering (`filter_mimiciii_overlaps.py`), and synthetic regression tests. It consumes already constructed 336-hour canonical event files, not official raw MIMIC tables.
 
 ## Match and export for the main workflow
 
@@ -35,7 +26,7 @@ python -B scripts/review/run_experiment.py --unit cache/mimiciii --dry-run
 python -B scripts/review/run_experiment.py --unit cache/mimiciv --dry-run
 ```
 
-Use `--run` only after configuring all required canonical inputs, including eICU. Apply exclusion exactly once to the original MIMIC-III canonical input; do not feed an already filtered component derivative into main preparation.
+Use `--run` only after configuring all required canonical inputs, including eICU. Apply exclusion exactly once to the original MIMIC-III canonical input; do not feed an already filtered derivative into main preparation.
 
 ## Test the interfaces
 
@@ -45,4 +36,4 @@ cd source_components/mimic336/ehrfm_pretrain
 PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
-Run component tests from their own directory to resolve their own `dataset` modules. See the [component instructions](../source_components/mimic336/README.md) for its separate filtering/cache/training commands.
+Run the component tests from their own directory to resolve local imports. See the [component instructions](../source_components/mimic336/README.md) for direct matching and overlap-filtering commands.

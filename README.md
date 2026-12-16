@@ -1,16 +1,16 @@
-# EHRFM
+# ICUFM
 
-EHRFM implements electronic health record foundation-model pretraining, downstream clinical prediction, and comparisons with Transformer, GRU, MLP, and logistic-regression baselines. The repository includes patient matching, patient-level partitions, label-budget experiments, checkpoint inference, and bootstrap/permutation analysis.
+ICUFM implements intensive care unit foundation-model pretraining, downstream clinical prediction, and comparisons with Transformer, GRU, MLP, and logistic-regression baselines. The repository includes patient matching, patient-level partitions, label-budget experiments, checkpoint inference, and bootstrap/permutation analysis.
 
 ## 1. Install
 
 Use Linux with a CUDA-capable GPU for training. The environment configuration specifies Python 3.11.15; the neural-network implementation uses PyTorch 2.5.1 with CUDA 12.4.
 
 ```bash
-git clone https://github.com/KesiroH/EHRFM.git
-cd EHRFM
+git clone https://github.com/KesiroH/ICUFM.git
+cd ICUFM
 conda env create -f environment.yml
-conda activate ehrfm-review
+conda activate icufm-review
 python -m pip install torch==2.5.1 --index-url https://download.pytorch.org/whl/cu124
 python -m pip install -r requirements.txt -c requirements-lock.txt
 ```
@@ -19,7 +19,7 @@ The environment YAML installs Python and pip; run both pip commands to install t
 
 ## 2. Configure data and embeddings
 
-Clinical data, patient-level derived files, and trained EHRFM checkpoints are not included. Obtain access to [MIMIC-III 1.4](https://physionet.org/content/mimiciii/1.4/), [MIMIC-IV 3.1](https://physionet.org/content/mimiciv/3.1/), and [eICU 2.0](https://physionet.org/content/eicu-crd/2.0/) separately under their access requirements. Hospital inputs require the institution's authorization.
+Clinical data, patient-level derived files, and trained ICUFM checkpoints are not included. Obtain access to [MIMIC-III 1.4](https://physionet.org/content/mimiciii/1.4/), [MIMIC-IV 3.1](https://physionet.org/content/mimiciv/3.1/), and [eICU 2.0](https://physionet.org/content/eicu-crd/2.0/) separately under their access requirements. Hospital inputs require the institution's authorization.
 
 Hospital outcomes are in-hospital mortality, CRRT initiation, and delayed liberation. Hospital inputs contain exactly three label columns `[die, crrt, delayed]`; mortality covers the same hospital admission, including deaths after ICU discharge. Input events and the 48-hour landmark remain anchored to ICU admission.
 
@@ -39,7 +39,7 @@ Obtain [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) 
 
 ```bash
 huggingface-cli download Qwen/Qwen3-Embedding-0.6B --revision c54f2e6e80b2d7b7de06f51cec4959f6b3e03418 --local-dir Qwen3-Embedding-0.6B
-export EHRFM_EMBED_MODEL_PATH=$PWD/Qwen3-Embedding-0.6B
+export ICUFM_EMBED_MODEL_PATH=$PWD/Qwen3-Embedding-0.6B
 ```
 
 Pass `--qwen-model /path/to/Qwen3-Embedding-0.6B` to the main runner when using another location.
@@ -110,7 +110,7 @@ cd source_components/mimic336/ehrfm_pretrain
 PYTHONDONTWRITEBYTECODE=1 python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
-Run the component tests from their own directory because their `dataset` modules differ from the main workflow. DDP tests need local port binding. Synthetic tests do not reproduce clinical results. Run the source-inventory check before adding local data, model files, or generated outputs.
+Run the matching-component tests from their own directory to resolve local imports. DDP tests need local port binding. Synthetic tests do not reproduce clinical results. Run the source-inventory check before adding local data, model files, or generated outputs.
 
 ## Documentation
 
@@ -118,7 +118,7 @@ Run the component tests from their own directory because their `dataset` modules
 - [Input formats](docs/INPUT_FORMAT.md)
 - [Cohort and outcome definitions](docs/CURRENT_COHORTS.md)
 - [MIMIC matching and main-workflow handoff](docs/MIMIC336_INTEGRATION.md)
-- [Standalone MIMIC component](source_components/mimic336/README.md)
+- [MIMIC matching and filtering component](source_components/mimic336/README.md)
 - [Chinese clinical field names](docs/CHINESE_SCHEMA.md)
 
-The main workflow and the standalone MIMIC component use different partition/cache contracts; do not interchange their caches or training defaults. Keep clinical inputs, matching tables, predictions, model weights, and generated outputs outside source-control commits. Third-party dependencies and embedding models remain subject to their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Keep clinical inputs, matching tables, predictions, model weights, and generated outputs outside source-control commits. Third-party dependencies and embedding models remain subject to their own licences; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

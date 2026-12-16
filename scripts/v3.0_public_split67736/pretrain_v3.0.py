@@ -27,10 +27,14 @@ from v30_config import (  # noqa: E402
 )
 
 
-PYTHON_BIN = Path(os.environ.get("EHRFM_PYTHON_BIN", sys.executable))
-TORCHRUN_BIN = Path(os.environ.get(
-    "EHRFM_TORCHRUN_BIN", PYTHON_BIN.with_name("torchrun")
-))
+PYTHON_BIN = Path(
+    os.environ.get("ICUFM_PYTHON_BIN")
+    or os.environ.get("EHRFM_PYTHON_BIN", sys.executable)
+)
+TORCHRUN_BIN = Path(
+    os.environ.get("ICUFM_TORCHRUN_BIN")
+    or os.environ.get("EHRFM_TORCHRUN_BIN", PYTHON_BIN.with_name("torchrun"))
+)
 PRETRAIN_LEAF = PRETRAIN_ROOT / f"all/{SEED}"
 STAGING_BASE = OUTPUT_ROOT / ".staging/pretraining_semantic_grouped_no_untimed_icd"
 STAGING_LEAF = STAGING_BASE / f"all/{SEED}"
@@ -106,6 +110,7 @@ def pretrain_command(gpus, nproc, batch_size, resume=None):
         command.extend(("--resume", str(resume)))
     return command, {
         "CUDA_VISIBLE_DEVICES": gpus,
+        "ICUFM_EMBED_MODEL_PATH": str(REPO_ROOT / "Qwen3-Embedding-0.6B"),
         "EHRFM_EMBED_MODEL_PATH": str(REPO_ROOT / "Qwen3-Embedding-0.6B"),
     }
 
@@ -209,8 +214,8 @@ def write_run_manifest(gpus, nproc, batch_size):
             "official_checkpoint_rule": "minimum validation reconstruction loss",
         },
         "time_origin_policy": (
-            "The frozen protocol uses hospital-admission reference times for MIMIC and "
-            "native unit-admission offsets for eICU, without constructing an extra eICU 48h landmark cohort."
+            "The frozen protocol uses ICU-admission reference times for MIMIC and "
+            "native ICU-admission offsets for eICU, without constructing an extra eICU 48h landmark cohort."
         ),
         "code_sha256": {
             str(path.relative_to(REPO_ROOT)): sha256_file(path)

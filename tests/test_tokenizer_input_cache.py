@@ -11,7 +11,8 @@ from unittest.mock import patch
 
 import torch
 
-from dataset.tokenizer import Tokenizer
+from dataset.tokenizer import Tokenizer, _candidate_paths
+from ehrfm_pretrain.dataset.tokenizer import _candidate_paths as _pretrain_candidate_paths
 from main_finetune_renmin import (
     resolve_vocab_configuration, validate_initial_checkpoint_contract,
 )
@@ -75,6 +76,16 @@ class TestCachedTokenizer(unittest.TestCase):
                 saved = torch.load(vocabulary, map_location="cpu", weights_only=False)
                 self.assertEqual(set(saved), {"existing", "new-token"})
                 torch.testing.assert_close(saved["existing"], original)
+
+    def test_icufm_embed_model_env_takes_precedence_with_ehrfm_fallback(self):
+        for fn in (_candidate_paths, _pretrain_candidate_paths):
+            with patch.dict(os.environ, {"ICUFM_EMBED_MODEL_PATH": "/tmp/icufm-qwen",
+                                         "EHRFM_EMBED_MODEL_PATH": "/tmp/ehrfm-qwen"}, clear=False):
+                self.assertEqual(fn()[0], Path("/tmp/icufm-qwen"))
+            env = {k: v for k, v in os.environ.items() if k != "ICUFM_EMBED_MODEL_PATH"}
+            env["EHRFM_EMBED_MODEL_PATH"] = "/tmp/ehrfm-qwen"
+            with patch.dict(os.environ, env, clear=True):
+                self.assertEqual(fn()[0], Path("/tmp/ehrfm-qwen"))
 
 
 class TestHospitalCheckpointInitialization(unittest.TestCase):

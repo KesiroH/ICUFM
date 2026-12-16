@@ -2,107 +2,17 @@
   "schema_version": 1,
   "source_overlap": [
     {
-      "component_path": "ehrfm_pretrain/build_split_cache.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/cache_manifest.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/dataset/__init__.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    },
-    {
-      "component_path": "ehrfm_pretrain/dataset/dataloader.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "a26c0cb97fcd1d225c839ea035af2a82cd287c6083ecc918d417e0de34a99848"
-    },
-    {
-      "component_path": "ehrfm_pretrain/dataset/eicu.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/dataset/mimiciii.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/dataset/mimiciv.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/dataset/tokenizer.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "e45d4c812fe361d2b05d74d34c5b9f6709a1574c4706e6880ba9fbf05f9831c3"
-    },
-    {
       "component_path": "ehrfm_pretrain/filter_mimiciii_overlaps.py",
       "baseline_path_exists": false,
       "baseline_sha256": null
     },
     {
-      "component_path": "ehrfm_pretrain/finalize_pretrain_manifest.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/main_pretrain.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "0f3a20426b31913eb48b6b47dda1df030bd6b1354582e448657d2df990298d3e"
-    },
-    {
-      "component_path": "ehrfm_pretrain/models/ehrfm.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "3f00fc3f1e22c1ed98b23917366afec6994a860dc44a98e4e7dbedad4d3a3a55"
-    },
-    {
-      "component_path": "ehrfm_pretrain/pretrain_accounting.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/run_mimiciii_mimiciv_non_overlap_336h.sh",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/tests/test_build_split_cache.py",
+      "component_path": "ehrfm_pretrain/match_mimic_patients.py",
       "baseline_path_exists": false,
       "baseline_sha256": null
     },
     {
       "component_path": "ehrfm_pretrain/tests/test_filter_mimiciii_overlaps.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/tests/test_non_overlap_pretrain_runner.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/tests/test_pretrain_accounting.py",
-      "baseline_path_exists": false,
-      "baseline_sha256": null
-    },
-    {
-      "component_path": "ehrfm_pretrain/utils/qwen_embedding.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "d1366ac4a0cc7589a9b987a5ed001797b2c5b29b2eb3e1db375f435833b4b4c2"
-    },
-    {
-      "component_path": "ehrfm_pretrain/utils/utils.py",
-      "baseline_path_exists": true,
-      "baseline_sha256": "7e5902b833822c4d56ad692cd057cb31846f59a9002f4b1ddc67465189c061b4"
-    },
-    {
-      "component_path": "ehrfm_pretrain/match_mimic_patients.py",
       "baseline_path_exists": false,
       "baseline_sha256": null
     },

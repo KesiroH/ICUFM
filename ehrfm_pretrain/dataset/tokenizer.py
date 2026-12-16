@@ -14,7 +14,7 @@ EXPERIMENT_ROOT = Path(__file__).resolve().parents[1]
 def _candidate_paths(model_path=None):
     candidates = []
 
-    env_path = os.environ.get('EHRFM_EMBED_MODEL_PATH')
+    env_path = os.environ.get('ICUFM_EMBED_MODEL_PATH') or os.environ.get('EHRFM_EMBED_MODEL_PATH')
     if env_path:
         candidates.append(Path(env_path).expanduser())
 

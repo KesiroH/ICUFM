@@ -37,7 +37,10 @@ from v30_config import (  # noqa: E402
 )
 
 
-PYTHON_BIN = Path(os.environ.get("EHRFM_PYTHON_BIN", sys.executable))
+PYTHON_BIN = Path(
+    os.environ.get("ICUFM_PYTHON_BIN")
+    or os.environ.get("EHRFM_PYTHON_BIN", sys.executable)
+)
 NN_MODELS = frozenset({"ehrfm", "gru", "transformer"})
 
 
@@ -126,6 +129,7 @@ def replay_command(unit, destination, gpu):
         raise ValueError(unit.model)
     return command, {
         "CUDA_VISIBLE_DEVICES": str(gpu),
+        "ICUFM_EMBED_MODEL_PATH": str(REPO_ROOT / "Qwen3-Embedding-0.6B"),
         "EHRFM_EMBED_MODEL_PATH": str(REPO_ROOT / "Qwen3-Embedding-0.6B"),
     }
 

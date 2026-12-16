@@ -1,4 +1,4 @@
-"""Count-based features aligned with EHRFM event inputs.
+"""Count-based features aligned with ICUFM event inputs.
 
 Numerical feature/unit keys expand into ten bin-count columns using training-only
 decile boundaries supplied by the neural pipeline. Categorical atomic names and

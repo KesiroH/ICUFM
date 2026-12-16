@@ -27,10 +27,14 @@ from v30_config import (  # noqa: E402
 )
 
 
-PYTHON_BIN = Path(os.environ.get("EHRFM_PYTHON_BIN", sys.executable))
-TORCHRUN_BIN = Path(os.environ.get(
-    "EHRFM_TORCHRUN_BIN", PYTHON_BIN.with_name("torchrun")
-))
+PYTHON_BIN = Path(
+    os.environ.get("ICUFM_PYTHON_BIN")
+    or os.environ.get("EHRFM_PYTHON_BIN", sys.executable)
+)
+TORCHRUN_BIN = Path(
+    os.environ.get("ICUFM_TORCHRUN_BIN")
+    or os.environ.get("EHRFM_TORCHRUN_BIN", PYTHON_BIN.with_name("torchrun"))
+)
 CPU_MODELS = frozenset({"mlp", "logreg"})
 NN_MODELS = frozenset({"ehrfm", "gru", "transformer"})
 
@@ -108,6 +112,7 @@ def command_for(unit, gpus, nproc, batch_size=32):
         raise ValueError(unit.model)
     return command, {
         "CUDA_VISIBLE_DEVICES": gpus,
+        "ICUFM_EMBED_MODEL_PATH": str(REPO_ROOT / "Qwen3-Embedding-0.6B"),
         "EHRFM_EMBED_MODEL_PATH": str(REPO_ROOT / "Qwen3-Embedding-0.6B"),
     }, save_base
 

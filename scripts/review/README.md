@@ -31,7 +31,7 @@ python -B scripts/review/run_experiment.py --unit pretrain/semantic_grouped/all 
 python -B scripts/review/run_experiment.py --unit downstream/main/public/mimiciii_mortality/ehrfm/all --qwen-model /path/to/Qwen3-Embedding-0.6B --run
 ```
 
-Preparation enforces the study's matching and cleaning checks, including 2594 accepted cross-release pairs; these are not relaxed for arbitrary input cohorts. Do not reuse the standalone component's sliced-index caches in the main workflow.
+Preparation enforces the study's matching and cleaning checks, including 2594 accepted cross-release pairs; these are not relaxed for arbitrary input cohorts.
 
 ## Paths and GPU configuration
 

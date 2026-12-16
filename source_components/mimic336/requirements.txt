@@ -1,6 +1,3 @@
-# Import-derived direct dependencies for this source extraction.
-# Not an original experiment lock file; see README for the verified environment.
-# Install a PyTorch build appropriate for the intended CUDA environment.
-numpy
-torch
-transformers
+# Direct dependencies for the retained MIMIC cross-release matcher and overlap validator.
+# Both modules and their synthetic tests use only the Python standard library (Python >= 3.10).
+# Install numpy if unpickling canonical .pkl files serialized with NumPy scalar/array objects.

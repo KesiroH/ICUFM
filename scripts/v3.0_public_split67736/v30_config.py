@@ -41,22 +41,31 @@ DATASET_BY_DATABASE = {
 WINDOW_BY_DATABASE = {"mimiciii": 336, "mimiciv": 336, "eicu": 48}
 LANDMARK_BY_DATABASE = {"mimiciii": 48.0, "mimiciv": 48.0, "eicu": None}
 MODELS = ("ehrfm", "gru", "transformer", "mlp", "logreg")
-OUTPUT_ROOT = Path(os.environ.get(
-    "EHRFM_V30_OUTPUT_ROOT",
-    REPO_ROOT / "export/v3.0_public_split67736",
-)).resolve()
-LOG_ROOT = Path(os.environ.get(
-    "EHRFM_V30_LOG_ROOT",
-    REPO_ROOT / "logs/logs_v3.0_public_split67736",
-)).resolve()
+OUTPUT_ROOT = Path(
+    os.environ.get("ICUFM_V30_OUTPUT_ROOT")
+    or os.environ.get(
+        "EHRFM_V30_OUTPUT_ROOT",
+        REPO_ROOT / "export/v3.0_public_split67736",
+    )
+).resolve()
+LOG_ROOT = Path(
+    os.environ.get("ICUFM_V30_LOG_ROOT")
+    or os.environ.get(
+        "EHRFM_V30_LOG_ROOT",
+        REPO_ROOT / "logs/logs_v3.0_public_split67736",
+    )
+).resolve()
 SPLIT_ROOT = OUTPUT_ROOT / "patient_splits_no_untimed_icd"
 CACHE_ROOT = OUTPUT_ROOT / "cache_splits_no_untimed_icd"
 PRETRAIN_ROOT = OUTPUT_ROOT / "pretraining/semantic_grouped_no_untimed_icd"
 PRETRAIN_CHECKPOINT = PRETRAIN_ROOT / f"all/{SEED}/checkpoint-best.pth"
-VOCAB_PATH = Path(os.environ.get(
-    "EHRFM_V30_VOCAB_PATH",
-    REPO_ROOT / "runtime/review/vocab/pretrain_semantic.bin",
-)).resolve()
+VOCAB_PATH = Path(
+    os.environ.get("ICUFM_V30_VOCAB_PATH")
+    or os.environ.get(
+        "EHRFM_V30_VOCAB_PATH",
+        REPO_ROOT / "runtime/review/vocab/pretrain_semantic.bin",
+    )
+).resolve()
 
 
 @dataclass(frozen=True)
