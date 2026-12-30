@@ -6,7 +6,7 @@ Events have the form `(time_hours, feature_name, value, unit)`. Numerical values
 
 Top-level `x / y / name / offsets` are patient-aligned. `x[patient][stay]` is an event sequence; `y[patient][stay]` includes duration and in-hospital mortality at positions 0/1. `name` stores patient identifiers and `offsets` the relative admission times among a patient's stays. Preserve source metadata and time origins.
 
-Default inputs are `pretrain_data/mimic3_336h.pkl`, `pretrain_data/mimic4_336h.pkl`, and `pretrain_data/eicu_48h.pkl`. MIMIC and eICU use ICU-admission reference times. The full official-MIMIC-table-to-336-hour producer is not included.
+Default inputs are `pretrain_data/mimic3_336h.pkl`, `pretrain_data/mimic4_336h.pkl`, and `pretrain_data/eicu_48h.pkl`. MIMIC-III and MIMIC-IV event times are relative to hospital admission, and their duration field stores hospital length of stay. eICU event times are relative to ICU admission. The full official-MIMIC-table-to-336-hour producer is not included.
 
 Preparation requires `reusable_exclusion_list/mimiciii_excluded_2594_subject_ids.txt` and `mimiciii_excluded_2594_pairs.csv`. Generate reviewed matching outputs with `source_components/mimic336/ehrfm_pretrain/match_mimic_patients.py`, then export them with `scripts/review/export_mimic_exclusions.py`. The exporter checks one-to-one high-confidence matches, the study count, and the four source hashes; it previews by default and refuses existing output directories. See [matching instructions](MIMIC336_INTEGRATION.md).
 

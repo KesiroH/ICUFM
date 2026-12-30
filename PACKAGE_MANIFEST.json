@@ -98,13 +98,13 @@
     },
     {
       "path": "docs/CURRENT_COHORTS.md",
-      "bytes": 2224,
-      "sha256": "ffecadda7031807fb153130c1542df0a6a4f5b8dc5af9dd51758231d470deea7"
+      "bytes": 2534,
+      "sha256": "9f594ff3aa9f855f4bc3fbe9967bf6a405cf3355dd9504836fcc358acad58e4e"
     },
     {
       "path": "docs/INPUT_FORMAT.md",
-      "bytes": 5022,
-      "sha256": "7303d7e877c9b33f55f5405139a3f737963b3b9a36875645abc15473658f49ac"
+      "bytes": 5148,
+      "sha256": "b843798db92db5e8fb90a7e601ad60e386a6459dadf96d935ce08e64715c8c71"
     },
     {
       "path": "docs/MIMIC336_INTEGRATION.md",
@@ -113,8 +113,8 @@
     },
     {
       "path": "docs/PREPROCESSING_HANDOFF.md",
-      "bytes": 2484,
-      "sha256": "4dfbabb92183fa6c26390b820eaa8dcb1f5d0a54a0970ccf0dc9dbe98e882468"
+      "bytes": 2494,
+      "sha256": "cfbcb44dad828d353683f7d1bdb0ca431862fb2760c5dc291c91a16fbb1048ae"
     },
     {
       "path": "docs/PROJECT_STRUCTURE.md",

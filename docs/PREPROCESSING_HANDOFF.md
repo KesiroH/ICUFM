@@ -2,9 +2,9 @@
 
 ## MIMIC inputs
 
-The matching, cleaning, and cache code consumes canonical event files covering the first 336 hours after ICU admission. The repository does not include the complete producer that converts official MIMIC-III 1.4 and MIMIC-IV 3.1 raw tables into these files. Do not substitute a 48-hour extractor by changing only its window constant.
+The matching, cleaning, and cache code consumes canonical event files covering the first 336 hours after hospital admission. The repository does not include the complete producer that converts official MIMIC-III 1.4 and MIMIC-IV 3.1 raw tables into these files. Do not substitute a 48-hour extractor by changing only its window constant.
 
-To supply compatible canonical files, preserve the study's field/item selection, units, categorical values, cohort filters, ICU-admission time origin, window boundaries, and label definitions. The expected `x / y / name / offsets` interface is described in [INPUT_FORMAT.md](INPUT_FORMAT.md).
+To supply compatible canonical files, preserve the study's field/item selection, units, categorical values, cohort filters, hospital-admission time origin, window boundaries, and label definitions. The expected `x / y / name / offsets` interface is described in [INPUT_FORMAT.md](INPUT_FORMAT.md).
 
 Once canonical files and matching index files are available:
 
