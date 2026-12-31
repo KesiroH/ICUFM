@@ -23,14 +23,14 @@
       "data": "pretrain_data/mimic3_336h_dedup2594_no_untimed_icd.pkl",
       "window": 336,
       "landmark_hours": 48,
-      "time_origin": "icu_admission"
+      "time_origin": "hospital_admission"
     },
     "mimiciv_mortality": {
       "database": "mimiciv",
       "data": "pretrain_data/mimic4_336h_no_untimed_icd.pkl",
       "window": 336,
       "landmark_hours": 48,
-      "time_origin": "icu_admission"
+      "time_origin": "hospital_admission"
     },
     "eicu_mortality": {
       "database": "eicu",

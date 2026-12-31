@@ -67,9 +67,14 @@ class TestReviewExperimentPlan(unittest.TestCase):
         self.assertIn("--public_patient_partitions", command)
         self.assertNotIn("--train", command)
 
-    def test_public_datasets_use_icu_admission_and_icufm_env_fallback(self):
-        for name in ("mimiciii_mortality", "mimiciv_mortality", "eicu_mortality"):
-            self.assertEqual(self.plan["public_datasets"][name]["time_origin"], "icu_admission")
+    def test_public_dataset_time_origins(self):
+        datasets = self.plan["public_datasets"]
+        for name in ("mimiciii_mortality", "mimiciv_mortality"):
+            with self.subTest(dataset=name):
+                self.assertEqual(datasets[name]["time_origin"], "hospital_admission")
+        self.assertEqual(datasets["eicu_mortality"]["time_origin"], "icu_admission")
+
+    def test_icufm_env_takes_precedence_over_ehrfm_env(self):
         with patch.dict(os.environ, {"ICUFM_EMBED_MODEL_PATH": "/tmp/icufm-qwen",
                                      "EHRFM_EMBED_MODEL_PATH": "/tmp/ehrfm-qwen"}, clear=False):
             _, env, _, _, _ = self.command("pretrain/semantic_grouped/all")

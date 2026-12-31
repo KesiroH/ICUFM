@@ -214,7 +214,7 @@ def write_run_manifest(gpus, nproc, batch_size):
             "official_checkpoint_rule": "minimum validation reconstruction loss",
         },
         "time_origin_policy": (
-            "The frozen protocol uses ICU-admission reference times for MIMIC and "
+            "The frozen protocol uses hospital-admission reference times for MIMIC-III and MIMIC-IV, and "
             "native ICU-admission offsets for eICU, without constructing an extra eICU 48h landmark cohort."
         ),
         "code_sha256": {
